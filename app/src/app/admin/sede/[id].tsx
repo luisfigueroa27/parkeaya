@@ -3,6 +3,7 @@ import { Linking, ScrollView, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
+import { img } from '../../../lib/images';
 import { api, errorMessage } from '@/lib/api';
 import { FEATURE_LABELS, soles, titleCase } from '@/lib/format';
 import type { SedeDetail } from '@/lib/types';
@@ -40,7 +41,7 @@ export default function AdminSede() {
       {sede.photos.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: S.sm }}>
           {sede.photos.map((p) => (
-            <Image key={p.id} source={{ uri: p.url }} style={{ width: 220, height: 150, borderRadius: R.card }} contentFit="cover" />
+            <Image key={p.id} {...img(p.url)} style={{ width: 220, height: 150, borderRadius: R.card }} contentFit="cover" />
           ))}
         </ScrollView>
       ) : (
@@ -59,7 +60,7 @@ export default function AdminSede() {
 
       <Section title="Recibo de servicio">
         {receipts.length ? (
-          receipts.map((r) => <Image key={r.id} source={{ uri: r.url }} style={{ width: '100%', height: 260, borderRadius: R.card }} contentFit="contain" />)
+          receipts.map((r) => <Image key={r.id} {...img(r.url)} style={{ width: '100%', height: 260, borderRadius: R.card }} contentFit="contain" />)
         ) : (
           <Txt v="small">El anfitrión no adjuntó recibo (es opcional).</Txt>
         )}

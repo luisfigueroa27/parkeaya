@@ -12,4 +12,4 @@ Usar Leaflet incrustado (sin CDN) en un WebView en el celular y en un iframe en 
 
 ## Consecuencias
 
-Funciona en Expo Go sin llaves ni compilación nativa y es igual en las tres plataformas. Las teselas vienen de OpenStreetMap vía CARTO y se pueden cambiar con `EXPO_PUBLIC_TILE_URL`.
+Funciona en Expo Go sin llaves ni compilación nativa y es igual en las tres plataformas. Las teselas vienen de OpenStreetMap vía CARTO, a través del proxy con caché del Worker (ver ADR-008), y se pueden cambiar con `EXPO_PUBLIC_TILE_URL`.

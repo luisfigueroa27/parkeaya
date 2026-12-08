@@ -45,6 +45,8 @@ export interface Env {
   EMAIL_FROM: string;
   SUPPORT_WHATSAPP: string;
   TURNSTILE_BYPASS: string;
+  /** Plantilla del proveedor de teselas: {z} {x} {y} {r} (@2x) y {key}. Opcional. */
+  TILE_UPSTREAM?: string;
 
   // Secretos (wrangler secret put / .dev.vars)
   JWT_SECRET: string;
@@ -53,6 +55,8 @@ export interface Env {
   CULQI_WEBHOOK_USER?: string;
   CULQI_WEBHOOK_PASSWORD?: string;
   DNI_API_TOKEN?: string;
+  /** Llave gratuita de CARTO Basemaps (carto.com/basemaps/apikey) para las teselas del mapa. */
+  CARTO_API_KEY?: string;
 }
 
 export interface AuthUser {

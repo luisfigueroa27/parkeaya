@@ -1,5 +1,6 @@
 import { LEAFLET_CSS, LEAFLET_JS } from './leafletAssets';
 import { C } from '../../theme';
+import { API_URL } from '../../lib/api';
 
 export interface MapMarker {
   id: string;
@@ -22,8 +23,10 @@ export type MapEvent =
   | { type: 'mapPress' }
   | { type: 'moved'; lat: number; lng: number };
 
-// Teselas de OpenStreetMap servidas por CARTO (estilo claro). Se puede cambiar por otro proveedor.
-const TILE_URL = process.env.EXPO_PUBLIC_TILE_URL ?? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+// Teselas de OpenStreetMap (estilo de CARTO) servidas por nuestro Worker: /tiles las guarda en la
+// caché de Cloudflare y agrega la llave del proveedor en el servidor. {r} pide la versión @2x en
+// pantallas de alta densidad. EXPO_PUBLIC_TILE_URL permite apuntar a otro servidor de teselas.
+const TILE_URL = process.env.EXPO_PUBLIC_TILE_URL ?? `${API_URL}/tiles/{z}/{x}/{y}{r}.png`;
 const ATTRIBUTION = '© OpenStreetMap · © CARTO';
 
 /** Documento HTML del mapa (Leaflet incrustado). Funciona igual en WebView (Android/iOS) e iframe (web). */
@@ -55,7 +58,7 @@ ${opts.pickMode ? '<div class="cross"><div class="t">P</div><div class="stem"></
   var PICK=${opts.pickMode ? 'true' : 'false'};
   function post(m){var s=JSON.stringify(m);if(window.ReactNativeWebView){window.ReactNativeWebView.postMessage(s)}else if(window.parent!==window){window.parent.postMessage(s,'*')}}
   var map=L.map('map',{zoomControl:false,attributionControl:true}).setView([${opts.lat},${opts.lng}],${opts.zoom});
-  L.tileLayer(${JSON.stringify(TILE_URL)},{maxZoom:19,subdomains:'abcd',attribution:${JSON.stringify(ATTRIBUTION)}}).addTo(map);
+  L.tileLayer(${JSON.stringify(TILE_URL)},{maxZoom:19,minZoom:9,keepBuffer:4,attribution:${JSON.stringify(ATTRIBUTION)}}).addTo(map);
   var layer=L.layerGroup().addTo(map),markers={},sel=null,me=null,data=[],prog=0;
   // Los movimientos hechos por la app (encuadre, centrado) no cuentan como gesto del usuario
   function auto(fn){prog++;fn();setTimeout(function(){prog=Math.max(0,prog-1)},900)}

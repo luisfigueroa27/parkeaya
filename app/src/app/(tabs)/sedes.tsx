@@ -2,6 +2,7 @@ import { RefreshControl, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
+import { img } from '../../lib/images';
 import { api, errorMessage } from '@/lib/api';
 import { SEDE_STATUS, type HostSede } from '@/lib/host';
 import { soles } from '@/lib/format';
@@ -38,7 +39,7 @@ export default function MisSedes() {
             const from = Math.min(...s.tipos.filter((t) => t.accepted).map((t) => t.priceHourCents));
             return (
               <Card key={s.id} padded={false} onPress={() => router.push(`/anfitrion/sede/${s.id}`)} style={{ overflow: 'hidden' }}>
-                {s.coverUrl ? <Image source={{ uri: s.coverUrl }} style={{ height: 120 }} contentFit="cover" /> : <StallPattern height={70} />}
+                {s.coverUrl ? <Image {...img(s.coverUrl)} style={{ height: 120 }} contentFit="cover" /> : <StallPattern height={70} />}
                 <View style={{ padding: S.lg, gap: S.sm }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: S.md }}>
                     <Txt v="h3" style={{ flex: 1 }} numberOfLines={1}>

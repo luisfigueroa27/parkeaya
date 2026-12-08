@@ -3,6 +3,7 @@ import { RefreshControl, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
+import { img } from '../../lib/images';
 import { api } from '@/lib/api';
 import { soles, timeAgo } from '@/lib/format';
 import { Card, Empty, Loading, Screen, Section, Segmented, Txt } from '@/components/ui';
@@ -67,7 +68,7 @@ export default function Aprobaciones() {
         ) : q.data?.sedes.length ? (
           q.data.sedes.map((x) => (
             <Card key={x.id} padded={false} onPress={() => router.push(`/admin/sede/${x.id}`)} style={{ flexDirection: 'row', overflow: 'hidden' }}>
-              {x.coverUrl ? <Image source={{ uri: x.coverUrl }} style={{ width: 86 }} contentFit="cover" /> : <View style={{ width: 86 }}><StallPattern height={110} /></View>}
+              {x.coverUrl ? <Image {...img(x.coverUrl)} style={{ width: 86 }} contentFit="cover" /> : <View style={{ width: 86 }}><StallPattern height={110} /></View>}
               <View style={{ flex: 1, padding: S.lg, gap: 3 }}>
                 <Txt v="h3" numberOfLines={1}>
                   {x.name}

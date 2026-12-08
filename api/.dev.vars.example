@@ -17,3 +17,5 @@ TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 # true solo si tu entorno no tiene salida a internet (salta la verificación en desarrollo)
 TURNSTILE_BYPASS=false
 AI_GATEWAY_ID=
+# Mapa: llave gratuita de CARTO Basemaps (https://carto.com/basemaps/apikey). Sin ella el mapa sale sin fondo.
+CARTO_API_KEY=

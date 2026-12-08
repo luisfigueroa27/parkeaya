@@ -1,5 +1,6 @@
 import { Pressable, View } from 'react-native';
 import { Image } from 'expo-image';
+import { img } from '../lib/images';
 import { Ionicons } from '@expo/vector-icons';
 import { C, R, S } from '../theme';
 import type { SedeCard } from '../lib/types';
@@ -48,7 +49,7 @@ export function ParkingCard({ sede, onPress, compact = false }: { sede: SedeCard
         </View>
       </View>
       {sede.coverUrl && !compact ? (
-        <Image source={{ uri: sede.coverUrl }} style={{ width: 58, height: 64, borderRadius: R.tile }} contentFit="cover" transition={150} />
+        <Image {...img(sede.coverUrl)} style={{ width: 58, height: 64, borderRadius: R.tile }} contentFit="cover" transition={150} />
       ) : null}
     </Pressable>
   );

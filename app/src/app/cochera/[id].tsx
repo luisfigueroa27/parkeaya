@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
+import { img } from '../../lib/images';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/lib/api';
 import { useUser } from '@/lib/auth';
@@ -54,7 +55,7 @@ export default function CocheraDetalle() {
               onMomentumScrollEnd={(e) => setPhoto(Math.round(e.nativeEvent.contentOffset.x / heroW))}
             >
               {s.photos.map((p) => (
-                <Image key={p.id} source={{ uri: p.url }} style={{ width: heroW, height: 250 }} contentFit="cover" />
+                <Image key={p.id} {...img(p.url)} style={{ width: heroW, height: 250 }} contentFit="cover" />
               ))}
             </ScrollView>
           ) : (

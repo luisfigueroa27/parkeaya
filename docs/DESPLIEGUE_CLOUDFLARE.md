@@ -78,6 +78,8 @@ npx wrangler secret put JWT_SECRET
 npx wrangler secret put TURNSTILE_SECRET_KEY
 npx wrangler secret put CULQI_SECRET_KEY
 npx wrangler secret put DNI_API_TOKEN
+# Mapa: llave gratuita de CARTO Basemaps (carto.com/basemaps/apikey, llega a tu correo)
+npx wrangler secret put CARTO_API_KEY
 # Opcionales
 npx wrangler secret put CULQI_WEBHOOK_USER
 npx wrangler secret put CULQI_WEBHOOK_PASSWORD
@@ -138,6 +140,41 @@ npx wrangler r2 object put parkeaya-files/public/app/parkeaya.apk --file "RUTA/A
 ```
 
 El API lo sirve en `https://api.parkeaya.online/files/public/app/parkeaya.apk`, que es el enlace de los botones de descarga y del código QR. Para publicar una versión nueva, compila otra vez y repite el `r2 object put` con la misma ruta.
+
+## 10b. Mapa: teselas con caché
+
+El mapa de la app pide sus teselas a `https://api.parkeaya.online/tiles/...`. El Worker agrega la llave de CARTO y guarda cada tesela 7 días en la caché de Cloudflare (ver `docs/adr/ADR-008`).
+
+1. Pide una llave gratuita en carto.com/basemaps/apikey (no necesita cuenta; llega a tu correo).
+2. `npx wrangler secret put CARTO_API_KEY` dentro de `api/` y `npx wrangler deploy`.
+3. Prueba: abre `https://api.parkeaya.online/tiles/15/9628/17592.png`. La primera vez la cabecera `x-tile-cache` dice `MISS`; al recargar, `HIT`.
+
+Si prefieres otro proveedor, define la variable `TILE_UPSTREAM` con su plantilla, por ejemplo `https://proveedor/{z}/{x}/{y}{r}.png?key={key}`.
+
+## 10c. Actualizar la app sin reinstalar (EAS Update)
+
+Una sola vez, dentro de `app/`:
+
+```bash
+npx expo install expo-updates
+npx eas-cli@latest update:configure
+npx eas-cli@latest build -p android --profile preview
+```
+
+Sube ese APK a R2 (paso 10) e instálalo en tu celular. Desde entonces, cada cambio de pantallas, textos, estilos o lógica se publica con:
+
+```bash
+npx eas-cli@latest update --channel preview --environment preview --message "Describe el cambio"
+```
+
+La app busca actualizaciones al abrirse y al volver a primer plano, las descarga en segundo plano y ofrece reiniciar. Antes de publicar, revisa que `app/.env` tenga `EXPO_PUBLIC_API_URL=https://api.parkeaya.online`, porque `eas update` arma el código en tu computadora.
+
+| Qué cambiaste | Qué haces |
+|---|---|
+| Pantallas, estilos, textos, lógica de la app | `eas update` (llega solo a los celulares) |
+| API, base de datos, asistente | `npx wrangler deploy` en `api/` (la app lo usa al instante) |
+| Página web | `npx wrangler deploy` en `web/` |
+| Permisos, ícono, nombre, nuevas librerías nativas o versión de Expo | Sube `version` en `app.json`, compila otro APK y súbelo a R2 |
 
 ## 11. Correos con Email Service (opcional, plan Paid)
 

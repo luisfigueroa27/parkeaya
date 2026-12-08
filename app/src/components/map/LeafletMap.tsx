@@ -59,6 +59,10 @@ export const LeafletMap = forwardRef<LeafletMapHandle, LeafletMapProps>(function
         onMessage={onMessage}
         javaScriptEnabled
         domStorageEnabled
+        cacheEnabled
+        cacheMode="LOAD_DEFAULT"
+        // En desarrollo el API puede ser http://192.168.x.x; en producción todo es https
+        mixedContentMode="compatibility"
         scrollEnabled={false}
         overScrollMode="never"
         setSupportMultipleWindows={false}

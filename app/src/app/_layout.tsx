@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque';
 import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700Bold } from '@expo-google-fonts/figtree';
 import { useAuth } from '@/lib/auth';
+import { useOtaUpdates } from '@/lib/updates';
 import { DialogHost } from '@/components/Dialog';
 import { C } from '@/theme';
 
@@ -30,6 +31,7 @@ export default function RootLayout() {
   const ready = useAuth((s) => s.ready);
   const hydrate = useAuth((s) => s.hydrate);
   const userId = useAuth((s) => s.session?.user.id);
+  useOtaUpdates();
 
   useEffect(() => {
     hydrate();

@@ -11,6 +11,7 @@ import { host } from './routes/host';
 import { ops } from './routes/ops';
 import { admin } from './routes/admin';
 import { chat } from './routes/chat';
+import { tiles } from './routes/tiles';
 import { runScheduled } from './jobs/cron';
 import { consumeEmails } from './jobs/queue';
 
@@ -18,7 +19,7 @@ export { SedeCoordinator } from './durable/SedeCoordinator';
 
 const app = new Hono<AppEnv>();
 
-// CORS solo para el frontend web (Cloudflare Pages) y desarrollo local; la app nativa no lo necesita
+// CORS solo para la web (parkeaya.online, Pages) y desarrollo local; la app nativa no lo necesita
 app.use('*', async (c, next) => {
   const allowed = (origin: string) =>
     origin === c.env.APP_WEB_URL || origin.endsWith('.parkeaya.pages.dev') || /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+)(:\d+)?$/.test(origin);
@@ -32,6 +33,8 @@ app.use('*', async (c, next) => {
   c.header('x-content-type-options', 'nosniff');
   c.header('referrer-policy', 'strict-origin-when-cross-origin');
   const route = c.req.routePath || c.req.path;
+  // Las teselas servidas desde la caché no se registran: son muchas y no aportan a las métricas
+  if (c.res.headers.get('x-tile-cache') === 'HIT') return;
   c.env.METRICS?.writeDataPoint({ blobs: [c.req.method, route, String(c.res.status)], doubles: [Date.now() - started], indexes: [route.slice(0, 90)] });
 });
 
@@ -41,6 +44,7 @@ app.get('/health', async (c) => {
   return c.json({ ok: db?.ok === 1, time: Date.now() });
 });
 
+app.route('/', tiles);
 app.route('/', pub);
 app.route('/', payments);
 app.route('/auth', auth);

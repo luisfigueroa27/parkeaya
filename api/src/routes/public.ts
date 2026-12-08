@@ -173,13 +173,27 @@ pub.get('/files/*', async (c) => {
     const ok = await verifyFileSignature(c.env, key, c.req.query('exp'), c.req.query('sig'));
     if (!ok) throw forbidden('Enlace vencido o inválido.');
   }
+  const isPub = isPublicKey(key);
+  // Las fotos públicas se guardan con un nombre único (UUID), así que nunca cambian:
+  // se sirven desde la caché de Cloudflare sin leer R2 cada vez.
+  const cacheable = isPub && !key.startsWith('public/app/');
+  const cacheKey = new Request(new URL(`/files/${key}`, c.req.url).toString());
+  if (cacheable) {
+    const hit = await caches.default.match(cacheKey);
+    if (hit) return hit;
+  }
   const obj = await c.env.FILES.get(key);
   if (!obj) throw notFound('Archivo no encontrado.');
   const headers = new Headers();
   obj.writeHttpMetadata(headers);
   headers.set('etag', obj.httpEtag);
-  if (!isPublicKey(key)) headers.set('cache-control', 'private, no-store');
-  return new Response(obj.body, { headers });
+  if (!isPub) headers.set('cache-control', 'private, no-store');
+  else if (cacheable) headers.set('cache-control', 'public, max-age=31536000, immutable');
+  // El APK conserva su nombre al publicar una versión nueva: caché corta
+  else headers.set('cache-control', 'public, max-age=300');
+  const res = new Response(obj.body, { headers });
+  if (cacheable) c.executionCtx.waitUntil(caches.default.put(cacheKey, res.clone()));
+  return res;
 });
 
 pub.get('/turnstile', (c) => c.html(turnstilePage(c.env, c.req.query('theme') ?? 'light')));

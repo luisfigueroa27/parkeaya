@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
+import { img } from '../../../lib/images';
 import { Ionicons } from '@expo/vector-icons';
 import { api, errorMessage } from '@/lib/api';
 import { HUAMANGA, useUserLocation } from '@/lib/hooks';
@@ -304,7 +305,7 @@ export default function SedeForm() {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: S.sm }}>
                 {sede.photos.map((p) => (
                   <View key={p.id}>
-                    <Image source={{ uri: p.url }} style={{ width: 104, height: 84, borderRadius: R.tile }} contentFit="cover" />
+                    <Image {...img(p.url)} style={{ width: 104, height: 84, borderRadius: R.tile }} contentFit="cover" />
                     <View style={{ position: 'absolute', top: 4, right: 4 }}>
                       <IconButton
                         icon="trash-outline"
@@ -324,7 +325,7 @@ export default function SedeForm() {
             <Txt v="small">Nos ayuda a confirmar la dirección. Solo lo ve el equipo de ParkeaYa.</Txt>
             {sede.receipts.map((r) => (
               <View key={r.id} style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
-                <Image source={{ uri: r.url }} style={{ width: 64, height: 64, borderRadius: R.tile }} contentFit="cover" />
+                <Image {...img(r.url)} style={{ width: 64, height: 64, borderRadius: R.tile }} contentFit="cover" />
                 <Button title="Quitar" size="sm" variant="outline" full={false} onPress={() => removeFile.mutate(r.id)} />
               </View>
             ))}
