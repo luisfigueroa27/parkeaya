@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+.dev.vars
+seed/demo.sql
+worker-configuration.d.ts

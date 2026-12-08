@@ -1,0 +1,29 @@
+{
+  "name": "parkeaya-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API de ParkeaYa sobre Cloudflare Workers (Hono + D1 + R2 + KV + Durable Objects + Queues + Workers AI)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --ip 0.0.0.0 --port 8787",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply parkeaya-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply parkeaya-db --remote",
+    "db:seed:local": "node scripts/gen-seed.mjs && wrangler d1 execute parkeaya-db --local --file=seed/demo.sql",
+    "db:seed:remote": "node scripts/gen-seed.mjs && wrangler d1 execute parkeaya-db --remote --file=seed/demo.sql",
+    "test:e2e": "node test/e2e.mjs",
+    "dev:offline": "wrangler dev --config wrangler.offline.jsonc --ip 0.0.0.0 --port 8787"
+  },
+  "dependencies": {
+    "@hono/zod-validator": "^0.9.1",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261207.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.171.1"
+  }
+}

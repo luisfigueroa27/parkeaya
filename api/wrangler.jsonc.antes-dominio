@@ -1,0 +1,155 @@
+// Configuración del Worker de ParkeaYa.
+// Reemplaza los valores "REEMPLAZAR_..." con los IDs que te devuelve Wrangler
+// (ver docs/DESPLIEGUE_CLOUDFLARE.md). Los secretos NO van aquí: se cargan con
+// `wrangler secret put NOMBRE` (producción) o en el archivo .dev.vars (local).
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "parkeaya-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"observability": {
+		"enabled": true
+	},
+	// Variables públicas (no secretas)
+	"vars": {
+		"ENVIRONMENT": "production",
+		"APP_NAME": "ParkeaYa",
+		// URL pública de este Worker (se usa para armar enlaces de pago, Turnstile y archivos)
+		"PUBLIC_API_URL": "https://parkeaya-api.TU-SUBDOMINIO.workers.dev",
+		// URL del frontend web publicado en Cloudflare Pages
+		"APP_WEB_URL": "https://parkeaya.pages.dev",
+		// Turnstile: clave de sitio (pública). La de prueba siempre aprueba.
+		"TURNSTILE_SITE_KEY": "1x00000000000000000000AA",
+		// Culqi: llave pública (pk_test_... / pk_live_...)
+		"CULQI_PUBLIC_KEY": "pk_test_wjxALxxHpkEGat2f",
+		// "culqi" = cobra con Culqi; "demo" = simula el pago (solo para desarrollo y demos)
+		"PAYMENTS_MODE": "culqi",
+		// "apisperu" (dniruc.apisperu.com), "decolecta" (api.decolecta.com) o "demo"
+		"DNI_PROVIDER": "apisperu",
+		// Modelo de Workers AI para el asistente (con soporte de tool calling)
+		"AI_MODEL": "@cf/zai-org/glm-4.7-flash",
+		"AI_FALLBACK_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+		"AI_EMBEDDING_MODEL": "@cf/baai/bge-m3",
+		// ID del AI Gateway (opcional). Déjalo vacío para llamar a Workers AI directo.
+		"AI_GATEWAY_ID": "parkeaya-gateway",
+		"EMAIL_FROM": "reservas@TU-DOMINIO.com",
+		"SUPPORT_WHATSAPP": "51973736386",
+		"TURNSTILE_BYPASS": "false"
+	},
+	// Base de datos relacional (SQLite distribuido)
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "parkeaya-db",
+			"database_id": "0de8e946-401e-4542-be3e-e0d53db8f743",
+			"migrations_dir": "migrations"
+		}
+	],
+	// Imágenes de las sedes, recibos y comprobantes de liquidación
+	"r2_buckets": [
+		{
+			"binding": "FILES",
+			"bucket_name": "parkeaya-files"
+		}
+	],
+	// Caché de consultas de DNI y códigos de recuperación de contraseña
+	"kv_namespaces": [
+		{
+			"binding": "CACHE",
+			"id": "4d9bbcdc2c0648398473ef5da7cb6e73",
+			"remote": true
+		}
+	],
+	// Coordinador por sede: serializa reservas (evita sobreventa), libera retenciones
+	// con alarmas y emite disponibilidad en tiempo real por WebSocket
+	"durable_objects": {
+		"bindings": [
+			{
+				"name": "SEDE_COORDINATOR",
+				"class_name": "SedeCoordinator"
+			}
+		]
+	},
+	"migrations": [
+		{
+			"tag": "v1",
+			"new_sqlite_classes": [
+				"SedeCoordinator"
+			]
+		}
+	],
+	// Cola de correos (confirmaciones, cancelaciones, recordatorios)
+	"queues": {
+		"producers": [
+			{
+				"binding": "EMAIL_QUEUE",
+				"queue": "parkeaya-emails"
+			}
+		],
+		"consumers": [
+			{
+				"queue": "parkeaya-emails",
+				"max_batch_size": 10,
+				"max_retries": 3
+			}
+		]
+	},
+	// Tarea programada cada minuto: expira retenciones y envía recordatorios
+	"triggers": {
+		"crons": [
+			"* * * * *"
+		]
+	},
+	// Workers AI (chat del asistente y embeddings)
+	"ai": {
+		"binding": "AI"
+	},
+	// Base vectorial con las políticas y preguntas frecuentes (RAG del asistente)
+	"vectorize": [
+		{
+			"binding": "VECTORIZE",
+			"index_name": "parkeaya-faq",
+			"remote": true
+		}
+	],
+	// Límites de solicitudes (anti abuso), además de Turnstile
+	"ratelimits": [
+		{
+			"name": "RL_AUTH",
+			"namespace_id": "1001",
+			"simple": {
+				"limit": 10,
+				"period": 60
+			}
+		},
+		{
+			"name": "RL_DNI",
+			"namespace_id": "1002",
+			"simple": {
+				"limit": 5,
+				"period": 60
+			}
+		},
+		{
+			"name": "RL_CHAT",
+			"namespace_id": "1003",
+			"simple": {
+				"limit": 12,
+				"period": 60
+			}
+		}
+	],
+	// Métricas propias (latencia y errores por ruta)
+	"analytics_engine_datasets": [
+		{
+			"binding": "METRICS",
+			"dataset": "parkeaya_metrics"
+		}
+	]
+	// Correo transaccional con Cloudflare Email Service (requiere plan Workers Paid y
+	// un dominio en Cloudflare). Descomenta cuando lo tengas configurado:
+	// ,"send_email": [{ "name": "EMAIL" }]
+}

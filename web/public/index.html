@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="es-PE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ParkeaYa · Reserva tu cochera en Huamanga</title>
+  <meta name="description" content="Compara precios y espacios libres de cocheras en Huamanga, reserva por horas o días y paga con tarjeta o Yape. Descarga ParkeaYa para Android.">
+  <meta name="theme-color" content="#1C2470">
+  <link rel="canonical" href="https://parkeaya.online/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://parkeaya.online/">
+  <meta property="og:title" content="ParkeaYa · Tu cochera en Huamanga, reservada antes de llegar">
+  <meta property="og:description" content="Precios y espacios libres en el mapa, reserva y pago desde el celular.">
+  <meta property="og:image" content="https://parkeaya.online/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/bricolage-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/figtree-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/config.js" defer></script>
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="top">
+    <div class="wrap top-in">
+      <a class="logo" href="/" aria-label="ParkeaYa, inicio">
+        <span class="logo-mark" aria-hidden="true">P<i></i></span>
+        <span class="logo-word">ParkeaYa</span>
+      </a>
+      <nav class="nav" aria-label="Secciones">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#anfitriones">Para anfitriones</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <a class="btn btn-small" href="/descargar/">Descargar</a>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- Portada: la loseta de precio sobre las calles del centro de Huamanga -->
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <h1>Tu cochera en Huamanga, reservada antes de llegar.</h1>
+          <p class="lead">Compara precios y espacios libres en el mapa, reserva por horas o por días y paga con tarjeta o Yape. Al llegar, solo muestras tu código.</p>
+          <div class="cta-row">
+            <a class="btn" href="/descargar/">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" /></svg>
+              Descargar para Android
+            </a>
+            <a class="link" href="#anfitriones">¿Tienes una cochera?</a>
+          </div>
+          <p class="fine">Gratis. Por ahora disponible solo para Android.</p>
+          <p class="live" id="live" hidden></p>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="city">
+            <svg class="streets" viewBox="0 0 520 560" preserveAspectRatio="xMinYMid slice">
+              <g class="blocks">
+                <path d="M-20 70 L540 40" /><path d="M-20 150 L540 122" /><path d="M-20 232 L540 205" />
+                <path d="M-20 316 L540 290" /><path d="M-20 398 L540 372" /><path d="M-20 480 L540 456" />
+                <path d="M40 -20 L70 580" /><path d="M128 -20 L156 580" /><path d="M216 -20 L242 580" />
+                <path d="M304 -20 L328 580" /><path d="M392 -20 L414 580" /><path d="M480 -20 L500 580" />
+              </g>
+              <path class="avenue" d="M-20 520 C 120 470, 260 420, 540 250" />
+              <path class="plaza" d="M220 230 L302 226 L306 306 L224 310 Z" />
+              <text x="228" y="328" class="label">Plaza de Armas</text>
+              <text x="12" y="113" class="label street" transform="rotate(-3 12 113)">Jr. 28 de Julio</text>
+              <text x="24" y="500" class="label street" transform="rotate(-19 24 500)">Av. Cusco</text>
+            </svg>
+            <span class="pin p1"><small>S/</small>5<i class="libre"></i></span>
+            <span class="pin p2"><small>S/</small>3<i class="libre"></i></span>
+            <span class="pin p3 sel"><small>S/</small>4<i class="pocos"></i></span>
+            <span class="pin p4"><small>S/</small>2.5<i class="libre"></i></span>
+            <span class="pin p5"><small>S/</small>4.5<i class="lleno"></i></span>
+          </div>
+          <figure class="phone phone-hero">
+            <img src="/assets/app-inicio.webp" width="300" height="649" alt="">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps" id="como-funciona">
+      <div class="wrap">
+        <h2>Así funciona</h2>
+        <ol class="step-list">
+          <li>
+            <figure class="phone phone-sm"><img src="/assets/app-detalle.webp" width="240" height="519" loading="lazy" alt="Detalle de una cochera con tarifas por tipo de vehículo"></figure>
+            <span class="step-n">1</span>
+            <h3>Busca en la lista o en el mapa</h3>
+            <p>Ves el precio por hora, la distancia y cuántos espacios quedan, actualizado en tiempo real.</p>
+          </li>
+          <li>
+            <figure class="phone phone-sm"><img src="/assets/app-reservar.webp" width="240" height="519" loading="lazy" alt="Pantalla de reserva con el resumen y el total"></figure>
+            <span class="step-n">2</span>
+            <h3>Reserva y paga en un minuto</h3>
+            <p>Elige tu vehículo, el día y la hora. Guardamos tu espacio 10 minutos mientras pagas con Culqi.</p>
+          </li>
+          <li>
+            <figure class="phone phone-sm"><img src="/assets/app-ticket.webp" width="240" height="519" loading="lazy" alt="Reserva confirmada con el código para mostrar al llegar"></figure>
+            <span class="step-n">3</span>
+            <h3>Llega y muestra tu código</h3>
+            <p>El operador busca tu placa o tu código y registra tu ingreso. Sin papeles ni QR.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="wrap features-in">
+        <h2>Hecha para moverte por Huamanga sin dar vueltas</h2>
+        <dl class="feature-list">
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0" /></svg>Disponibilidad en vivo</dt>
+            <dd>Si alguien reserva el último espacio, lo ves al instante en tu pantalla.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4" /></svg>Cancela sin perderlo todo</dt>
+            <dd>Hasta una hora antes del ingreso te devolvemos el 80 % de lo que pagaste.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9 2h6" /></svg>Más tiempo si lo necesitas</dt>
+            <dd>Amplía tu reserva desde la app hasta 20 minutos antes de que termine.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h8M8 13h5" /></svg>Parki, tu asistente</dt>
+            <dd>Pregúntale por la cochera más barata o con espacio para tu moto. Responde con precios y espacios reales.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>Pagos protegidos</dt>
+            <dd>Tarjeta o Yape a través de Culqi. ParkeaYa no ve ni guarda los datos de tu tarjeta.</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4" /></svg>Avisos a tiempo</dt>
+            <dd>Te recordamos cuando empieza tu reserva y 10 minutos antes de que termine.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="hosts" id="anfitriones">
+      <div class="wrap hosts-in">
+        <div class="hosts-copy">
+          <h2>¿Tienes una cochera? Ponla a trabajar.</h2>
+          <p class="lead">Publica tu espacio con fotos, horario y tarifas. ParkeaYa te trae conductores y tú decides cuánto cobrar.</p>
+          <ul class="checks">
+            <li>Tarifas por hora, por día y por retraso, para autos, motos y camionetas.</li>
+            <li>Registra entradas y salidas, e imprime el ticket o envíalo por WhatsApp.</li>
+            <li>Suma operadores para atender cada sede.</li>
+            <li>Reportes de reservas, cobros y movimientos en Excel y PDF.</li>
+            <li>Recibes el 90 % de cada reserva pagada en la app y retiras tu saldo desde S/ 100.</li>
+          </ul>
+          <a class="btn btn-light" href="/descargar/">Descargar y registrar mi cochera</a>
+        </div>
+        <div class="hosts-visual" aria-hidden="true">
+          <figure class="phone"><img src="/assets/app-operacion.webp" width="280" height="606" loading="lazy" alt=""></figure>
+          <figure class="phone phone-back"><img src="/assets/app-sedes.webp" width="260" height="562" loading="lazy" alt=""></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq" id="preguntas">
+      <div class="wrap faq-in">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <details>
+            <summary>¿Cuánto cuesta usar ParkeaYa?</summary>
+            <p>Descargar y usar la app es gratis. Pagas solo la tarifa que publica cada cochera, sin recargos.</p>
+          </details>
+          <details>
+            <summary>¿Cómo pago mi reserva?</summary>
+            <p>Con tarjeta de débito o crédito, o con Yape, a través de Culqi. Si llegas sin reserva, pagas en la cochera con los medios que acepte.</p>
+          </details>
+          <details>
+            <summary>¿Puedo cancelar?</summary>
+            <p>Sí. Si cancelas al menos una hora antes del ingreso te devolvemos el 80 % en 2 a 3 días hábiles. Con menos de una hora ya no hay devolución.</p>
+          </details>
+          <details>
+            <summary>¿Qué pasa si salgo tarde?</summary>
+            <p>Tienes 10 minutos de tolerancia. Después, la cochera puede cobrarte su tarifa por retraso por cada hora iniciada. Ese cobro se paga en la cochera.</p>
+          </details>
+          <details>
+            <summary>¿Por qué me piden mi DNI?</summary>
+            <p>Validamos tu identidad con RENIEC para que las cocheras sepan quién reserva. Usamos tus datos solo para gestionar tus reservas y avisos.</p>
+          </details>
+          <details>
+            <summary>¿Cómo publico mi cochera?</summary>
+            <p>Descarga la app, crea una cuenta de anfitrión y registra tu sede con fotos. La primera sede pasa por una revisión; cuando la aprobamos aparece en el mapa.</p>
+          </details>
+          <details>
+            <summary>¿Hay versión para iPhone?</summary>
+            <p>Por ahora solo publicamos la versión para Android.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="download" id="descargar">
+      <div class="wrap download-in">
+        <div>
+          <h2>Descarga ParkeaYa</h2>
+          <p class="lead">Desde tu celular Android, toca el botón. Si estás en una computadora, escanea el código con la cámara del celular.</p>
+          <a class="btn btn-light" href="/descargar/">Descargar para Android</a>
+          <p class="fine">Si Android te lo pide, permite instalar apps desde tu navegador. Es el archivo oficial de ParkeaYa.</p>
+        </div>
+        <img class="qr" src="/assets/qr-descargar.svg" width="200" height="200" alt="Código QR para descargar ParkeaYa">
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <a class="logo" href="/" aria-label="ParkeaYa, inicio">
+        <span class="logo-mark" aria-hidden="true">P<i></i></span>
+        <span class="logo-word">ParkeaYa</span>
+      </a>
+      <p>Hecho en Huamanga, Ayacucho.</p>
+      <nav class="foot-nav" aria-label="Enlaces legales">
+        <a href="https://api.parkeaya.online/legal/terminos">Términos y condiciones</a>
+        <a href="https://api.parkeaya.online/legal/privacidad">Política de privacidad</a>
+        <a id="soporte" href="https://wa.me/51973736386">Soporte por WhatsApp</a>
+      </nav>
+      <p class="copy">© <span id="year">2026</span> ParkeaYa</p>
+    </div>
+  </footer>
+</body>
+</html>

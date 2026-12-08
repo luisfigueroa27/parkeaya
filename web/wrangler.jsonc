@@ -1,0 +1,19 @@
+// Página de presentación de ParkeaYa: solo archivos estáticos (Workers Static Assets), sin código de servidor.
+// Despliegue: npx wrangler deploy  (desde esta carpeta)
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "parkeaya-web",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  // Dominio propio. Cloudflare crea el registro DNS y el certificado por ti.
+  "routes": [
+    { "pattern": "parkeaya.online", "custom_domain": true },
+    { "pattern": "www.parkeaya.online", "custom_domain": true }
+  ],
+  "workers_dev": true,
+  "preview_urls": false
+}

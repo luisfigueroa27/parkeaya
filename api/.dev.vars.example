@@ -1,0 +1,19 @@
+# Copia este archivo como .dev.vars para desarrollo local (wrangler dev).
+# En producción usa: npx wrangler secret put NOMBRE
+ENVIRONMENT=development
+PUBLIC_API_URL=http://localhost:8787
+APP_WEB_URL=http://localhost:8081
+JWT_SECRET=cambia-esto-por-una-cadena-larga-y-aleatoria-de-al-menos-32-caracteres
+# Pagos: "demo" simula el cobro; "culqi" usa tus llaves de prueba de CulqiPanel
+PAYMENTS_MODE=demo
+CULQI_PUBLIC_KEY=pk_test_xxxxxxxxxxxxxxxx
+CULQI_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxx
+# DNI: "demo" devuelve nombres ficticios; "apisperu" usa tu token de https://apisperu.com
+DNI_PROVIDER=demo
+DNI_API_TOKEN=
+# Turnstile: claves de prueba de Cloudflare (siempre aprueban)
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+# true solo si tu entorno no tiene salida a internet (salta la verificación en desarrollo)
+TURNSTILE_BYPASS=false
+AI_GATEWAY_ID=

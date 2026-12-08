@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars
+.env
+dist/
+api/seed/demo.sql
+api/worker-configuration.d.ts
+.expo/
+*.log

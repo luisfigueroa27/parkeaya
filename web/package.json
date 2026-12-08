@@ -1,0 +1,12 @@
+{
+  "name": "parkeaya-web",
+  "private": true,
+  "description": "Página de presentación de ParkeaYa en parkeaya.online (Workers Static Assets)",
+  "scripts": {
+    "dev": "wrangler dev --port 8788",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.1"
+  }
+}
