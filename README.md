@@ -1,5 +1,10 @@
 # ParkeaYa · app móvil + stack de Cloudflare
 
+[![CI/CD](https://github.com/luisfigueroa27/parkeaya/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/luisfigueroa27/parkeaya/actions/workflows/ci-cd.yml)
+[![Pruebas de carga](https://github.com/luisfigueroa27/parkeaya/actions/workflows/carga-k6.yml/badge.svg)](https://github.com/luisfigueroa27/parkeaya/actions/workflows/carga-k6.yml)
+
+Web: https://parkeaya.online · API: https://api.parkeaya.online · [Criterios de evaluación](docs/CRITERIOS_EVALUACION.md)
+
 App para buscar, reservar y pagar cocheras en Huamanga (Ayacucho). Este repositorio tiene tres partes:
 
 | Carpeta | Qué es | Tecnología |
@@ -9,6 +14,10 @@ App para buscar, reservar y pagar cocheras en Huamanga (Ayacucho). Este reposito
 | `web/` | Página de presentación en `parkeaya.online` que invita a descargar la app | HTML y CSS estáticos en Workers Static Assets |
 | `docs/` | Arquitectura, guía de despliegue, ADR y evidencias | Markdown |
 | `specs/`, `.specify/` | Especificaciones SDD (GitHub Spec Kit) | Markdown |
+| `e2e/` | Pruebas de extremo a extremo con navegador | Playwright |
+| `loadtest/` | Pruebas de carga | k6 |
+| `.github/workflows/` | Integración y despliegue continuos | GitHub Actions |
+| `api/database/` | Esquema, datos demo y benchmark de la base D1 | SQL, Python |
 
 El inicio de la app muestra solo las cocheras, en **lista** o en **mapa**.
 
@@ -69,12 +78,16 @@ Son solo para desarrollo: no cargues `seed/demo.sql` en producción.
 
 ## Pruebas
 
-```bash
-cd api && npm run test:e2e      # con el Worker corriendo (espera 1 min entre ejecuciones por el rate limit)
-cd app && npx tsc --noEmit
-```
+| Nivel | Comando | Cantidad |
+|---|---|---|
+| Unitarias + integración del API (Vitest dentro de `workerd`) | `cd api && npm test` | 70 |
+| Cobertura del API | `cd api && npm run test:coverage` | 67 % de líneas |
+| Unitarias y componentes de la app (Jest) | `cd app && npm test` | 12 |
+| E2E del API | `cd api && npm run e2e:reset && npm run e2e:api` y en otra terminal `API_URL=http://localhost:8787 npm run test:e2e` | 28 |
+| E2E con navegador (app web + parkeaya.online) | `cd e2e && npm install && npx playwright install chromium && npm test` | 8 |
+| Carga (k6) | `cd loadtest && k6 run escenarios/humo.js` (ver `loadtest/README.md`) | 5 escenarios |
 
-Los resultados y capturas están en `docs/evidencias/`.
+Todo se ejecuta en GitHub Actions en cada push ([`docs/CI_CD.md`](docs/CI_CD.md)). Los resultados están en `docs/evidencias/`.
 
 ## Desplegar en Cloudflare
 

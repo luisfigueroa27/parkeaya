@@ -1,0 +1,210 @@
+# Integración y entrega continuas de ParkeaYa (criterio 12).
+# En cada push y pull request: tipos, pruebas unitarias, de integración y E2E.
+# En un push a main con todo en verde: migraciones de D1, despliegue del API y de la web en
+# Cloudflare y actualización OTA de la app con EAS Update.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 22
+  EXPO_NO_TELEMETRY: 1
+  WRANGLER_SEND_METRICS: false
+
+jobs:
+  api:
+    name: API · tipos, unitarias, integración y E2E
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci
+      - name: Verificación de tipos
+        run: npm run typecheck
+      - name: Pruebas unitarias e integración (Vitest en workerd) con cobertura
+        run: npm run test:coverage
+      - name: Pruebas E2E del API (Worker local, D1 nueva, pagos simulados)
+        run: |
+          npm run e2e:reset
+          npm run e2e:api > wrangler-e2e.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8787/health && break; sleep 2; done
+          API_URL=http://localhost:8787 npm run test:e2e
+      - name: Cobertura en el resumen del job
+        if: always()
+        run: |
+          node -e "const t=require('./coverage/coverage-summary.json').total;console.log('| Métrica | % |\n|---|---|\n'+Object.entries(t).filter(([k])=>k!=='branchesTrue').map(([k,v])=>'| '+k+' | '+v.pct+' |').join('\n'))" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: cobertura-api
+          path: api/coverage/
+          retention-days: 14
+
+  app:
+    name: App · tipos y pruebas (Jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - name: Verificación de tipos
+        run: npm run typecheck
+      - name: Pruebas unitarias y de componentes
+        run: npm run test:ci
+
+  e2e:
+    name: E2E con navegador (Playwright)
+    runs-on: ubuntu-latest
+    needs: [api, app]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            api/package-lock.json
+            app/package-lock.json
+            web/package-lock.json
+            e2e/package-lock.json
+      - name: Instalar dependencias
+        run: |
+          npm ci --prefix api
+          npm ci --prefix app
+          npm ci --prefix web
+          npm ci --prefix e2e
+      - name: Instalar Chromium
+        working-directory: e2e
+        run: npx playwright install --with-deps chromium
+      - name: App (exportación web) y parkeaya.online de punta a punta
+        working-directory: e2e
+        env:
+          CI: true
+        run: npx playwright test
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reporte-playwright
+          path: e2e/playwright-report/
+          retention-days: 14
+
+  deploy-api:
+    name: Desplegar API en api.parkeaya.online
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [api, app, e2e]
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion-api
+      url: https://api.parkeaya.online/health
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci
+        working-directory: api
+      - name: Migraciones de D1 y despliegue del Worker
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: api
+          command: |
+            d1 migrations apply parkeaya-db --remote
+            deploy
+      - name: Prueba de humo en producción
+        run: |
+          for i in $(seq 1 10); do
+            curl -sf https://api.parkeaya.online/health | grep -q '"ok":true' && exit 0
+            sleep 6
+          done
+          echo "El API no respondió después del despliegue" && exit 1
+
+  deploy-web:
+    name: Desplegar parkeaya.online
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [api, app, e2e]
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion-web
+      url: https://parkeaya.online
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web
+          command: deploy
+      - name: Prueba de humo
+        run: curl -sf https://parkeaya.online/ | grep -q 'ParkeaYa'
+
+  app-update:
+    name: Actualización OTA de la app (EAS Update)
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [deploy-api]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: ¿Cambió la app en este push?
+        id: cambios
+        run: |
+          if git diff --name-only HEAD~1 HEAD | grep -q '^app/'; then echo "app=true" >> "$GITHUB_OUTPUT"; else echo "app=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v7
+        if: steps.cambios.outputs.app == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: expo/expo-github-action@v9
+        if: steps.cambios.outputs.app == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+        if: steps.cambios.outputs.app == 'true'
+      - name: Publicar en el canal preview
+        if: steps.cambios.outputs.app == 'true'
+        env:
+          EXPO_PUBLIC_API_URL: https://api.parkeaya.online
+          MENSAJE: ${{ github.event.head_commit.message }}
+        run: eas update --channel preview --environment preview --message "$MENSAJE" --non-interactive

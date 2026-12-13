@@ -1,0 +1,22 @@
+Datos: 2000 sedes, 300000 reservas históricas y 2000 vivas, 5000 conductores
+
+Ocupación de una sede (disponibilidad, RF-045)
+  con índice ix_res_sede_time: 0.006 ms  [MULTI-INDEX OR | INDEX 1 | SEARCH reservations USING INDEX ix_res_sede_time (sede_id=? AND status=? AND start_at<?) | INDEX 2 | SEARCH reservations USING INDEX ix_res_sede_time (sede_id=? AND status=? AND start_at<?)]
+  sin índice: 218.987 ms  [SEARCH reservations USING INDEX ix_res_driver (ANY(driver_id) AND start_at<?)]
+  mejora: 35596×
+
+Búsqueda geográfica del inicio (RF-037)
+  con índice ix_sedes_geo: 0.033 ms  [SEARCH sedes USING INDEX ix_sedes_geo (status=? AND published=? AND lat>? AND lat<?)]
+  sin índice: 0.160 ms  [SCAN sedes]
+  mejora: 5×
+
+Mis reservas del conductor (RF-051)
+  con índice ix_res_driver: 0.081 ms  [SEARCH reservations USING INDEX ix_res_driver (driver_id=?)]
+  sin índice: 13.457 ms  [SCAN reservations | USE TEMP B-TREE FOR ORDER BY]
+  mejora: 166×
+
+Retenciones vencidas (Cron, RF-049)
+  con índice ix_res_hold: 0.002 ms  [SEARCH reservations USING INDEX ix_res_hold (status=? AND hold_expires_at<?) | USE TEMP B-TREE FOR DISTINCT]
+  sin índice: 2.497 ms  [SEARCH reservations USING INDEX ix_res_sede_time (ANY(sede_id) AND status=?)]
+  mejora: 1050×
+

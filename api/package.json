@@ -14,7 +14,17 @@
     "db:seed:local": "node scripts/gen-seed.mjs && wrangler d1 execute parkeaya-db --local --file=seed/demo.sql",
     "db:seed:remote": "node scripts/gen-seed.mjs && wrangler d1 execute parkeaya-db --remote --file=seed/demo.sql",
     "test:e2e": "node test/e2e.mjs",
-    "dev:offline": "wrangler dev --config wrangler.offline.jsonc --ip 0.0.0.0 --port 8787"
+    "dev:offline": "wrangler dev --config wrangler.offline.jsonc --ip 0.0.0.0 --port 8787",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:integration": "vitest run test/integration",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "e2e:db": "wrangler d1 migrations apply parkeaya-db --local -c wrangler.offline.jsonc --persist-to .wrangler/e2e && node scripts/gen-seed.mjs && wrangler d1 execute parkeaya-db --local -c wrangler.offline.jsonc --persist-to .wrangler/e2e --file=seed/demo.sql",
+    "e2e:api": "wrangler dev -c wrangler.offline.jsonc --persist-to .wrangler/e2e --port 8787 --var ENVIRONMENT:development --var PAYMENTS_MODE:demo --var DNI_PROVIDER:demo --var TURNSTILE_BYPASS:true --var PUBLIC_API_URL:http://localhost:8787 --var APP_WEB_URL:http://localhost:8081 --var JWT_SECRET:clave-solo-para-pruebas-e2e-con-mas-de-32-caracteres",
+    "e2e:reset": "node -e \"require('node:fs').rmSync('.wrangler/e2e',{recursive:true,force:true})\" && npm run e2e:db",
+    "db:schema": "python3 database/exportar_esquema.py",
+    "db:backup:remote": "wrangler d1 export parkeaya-db --remote --output=database/respaldo-produccion.sql"
   },
   "dependencies": {
     "@hono/zod-validator": "^0.9.1",
@@ -22,8 +32,11 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
     "@cloudflare/workers-types": "^5.20261207.1",
+    "@vitest/coverage-istanbul": "^4.1.12",
     "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
     "wrangler": "^4.171.1"
   }
 }

@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { optionalAuth } from '../lib/auth';
@@ -14,6 +14,7 @@ import { scheduleSummary, sedeCard, tiposOf, type SedeRow } from '../domain/sede
 import { turnstilePage } from '../integrations/turnstile';
 import { coordinator } from '../durable/SedeCoordinator';
 import { legalPage } from './legal';
+import { cacheKey, edgeCached, readReplica } from '../lib/cache';
 
 export const pub = new Hono<AppEnv>();
 
@@ -32,7 +33,7 @@ pub.get('/config', (c) =>
   }),
 );
 
-pub.get('/vehicle-types', async (c) => {
+pub.get('/vehicle-types', readReplica, async (c) => {
   const rows = await all(c.env.DB, 'SELECT id, code, name, icon FROM vehicle_types WHERE host_id IS NULL AND active = 1 ORDER BY created_at, name');
   return c.json({ vehicleTypes: rows });
 });
@@ -49,11 +50,23 @@ const searchSchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(50),
 });
 
+/** Vigencia de la caché de búsquedas: la lista puede mostrar espacios libres con hasta 15 s de atraso. */
+export const SEARCH_CACHE_TTL_S = 15;
+/** Vigencia de la caché del detalle; la disponibilidad del detalle se corrige en vivo por WebSocket. */
+export const DETAIL_CACHE_TTL_S = 30;
+/** Coordenadas redondeadas a 3 decimales (≈ 110 m) para que búsquedas vecinas compartan caché. */
+const round3 = (x: number) => Math.round(x * 1000) / 1000;
+
 // Búsqueda de cocheras para la lista y el mapa del inicio (RF-035, RF-037, RF-038, RF-039)
-pub.get('/sedes', async (c) => {
+pub.get('/sedes', readReplica, async (c) => {
   const p = query(c, searchSchema);
-  const lat = p.lat ?? HUAMANGA.lat;
-  const lng = p.lng ?? HUAMANGA.lng;
+  const lat = round3(p.lat ?? HUAMANGA.lat);
+  const lng = round3(p.lng ?? HUAMANGA.lng);
+  const key = cacheKey('sedes', { lat, lng, radius: p.radius, q: p.q?.toLowerCase(), type: p.type, maxPrice: p.maxPrice, sort: p.sort, available: p.available, limit: p.limit });
+  return edgeCached(c, key, SEARCH_CACHE_TTL_S, () => searchSedes(c, p, lat, lng));
+});
+
+async function searchSedes(c: Context<AppEnv>, p: z.infer<typeof searchSchema>, lat: number, lng: number) {
   const box = boundingBox(lat, lng, p.radius);
   const args: unknown[] = [box.minLat, box.maxLat, box.minLng, box.maxLng];
   let sql = `SELECT * FROM sedes WHERE status = 'aprobada' AND published = 1 AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?`;
@@ -93,7 +106,7 @@ pub.get('/sedes', async (c) => {
   );
   items = items.slice(0, p.limit);
   return c.json({ center: { lat, lng }, radiusKm: p.radius, count: items.length, sedes: items });
-});
+}
 
 export async function loadSedeDetail(c: { env: AppEnv['Bindings'] }, s: SedeRow) {
   const t = now();
@@ -139,17 +152,27 @@ export async function loadSedeDetail(c: { env: AppEnv['Bindings'] }, s: SedeRow)
   };
 }
 
-pub.get('/sedes/:id', optionalAuth, async (c) => {
-  const s = await first<SedeRow>(c.env.DB, 'SELECT * FROM sedes WHERE id = ?', c.req.param('id'));
-  if (!s) throw notFound('Cochera no encontrada.');
-  const visible = s.status === 'aprobada' && s.published === 1;
+pub.get('/sedes/:id', readReplica, optionalAuth, async (c) => {
+  const id = c.req.param('id');
   const u = c.get('user');
-  if (!visible && !(u && (u.role === 'admin' || u.id === s.host_id))) throw notFound('Cochera no encontrada.');
-  return c.json({ sede: await loadSedeDetail(c, s) });
+  const load = async () => {
+    const s = await first<SedeRow>(c.env.DB, 'SELECT * FROM sedes WHERE id = ?', id);
+    if (!s) throw notFound('Cochera no encontrada.');
+    const visible = s.status === 'aprobada' && s.published === 1;
+    if (!visible && !(u && (u.role === 'admin' || u.id === s.host_id))) throw notFound('Cochera no encontrada.');
+    const res = c.json({ sede: await loadSedeDetail(c, s) });
+    // Solo se guarda en caché lo que cualquier persona puede ver
+    if (!visible) res.headers.set('cache-control', 'private, no-store');
+    return res;
+  };
+  // Anfitriones, operadores y administradores ven siempre la versión al instante (por ejemplo, tras editar tarifas)
+  if (u && u.role !== 'conductor') return load();
+  // Para el público y los conductores, load() solo devuelve sedes visibles (las demás dan 404)
+  return edgeCached(c, cacheKey(`sedes/${encodeURIComponent(id)}`, {}), DETAIL_CACHE_TTL_S, load);
 });
 
 // Disponibilidad exacta para un intervalo (usada por la pantalla de reserva)
-pub.get('/sedes/:id/availability', async (c) => {
+pub.get('/sedes/:id/availability', readReplica, async (c) => {
   const p = query(
     c,
     z.object({ type: z.string(), start: z.coerce.number().int(), end: z.coerce.number().int() }),

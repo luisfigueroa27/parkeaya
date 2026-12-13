@@ -1,6 +1,6 @@
 # Constitución de ParkeaYa
 
-Versión 1.1.0 · Ratificada 2026-12-07 · Reemplaza a la 1.0.0 (stack FastAPI/Neon)
+Versión 1.2.0 · Enmendada 2026-12-13 · Agrega el principio VIII (calidad verificable y entrega continua)
 
 ## Principios
 
@@ -24,13 +24,16 @@ La app solo presenta datos y captura intenciones. Las reglas de negocio (precios
 - El importe siempre lo calcula el backend.
 
 ### V. Especificaciones verificables
-Cada requisito tiene criterio de aceptación y, cuando es lógica de negocio, una prueba E2E en `api/test/e2e.mjs`.
+Cada requisito tiene criterio de aceptación y, cuando es lógica de negocio, una prueba automática: unitaria (`api/test/unit`), de integración (`api/test/integration`) o E2E (`api/test/e2e.mjs`, `e2e/`).
 
 ### VI. IA acotada
 El asistente solo recomienda y responde; no reserva ni cobra. Los datos que menciona salen del backend. El modelo nunca recibe SQL ni credenciales.
 
 ### VII. Revisión humana
 El código generado con Claude Code se revisa y se prueba antes de integrarse. No se declara terminada una integración que no se probó con credenciales reales.
+
+### VIII. Calidad verificable y entrega continua
+Ningún cambio llega a producción sin pasar la verificación de tipos y las pruebas en GitHub Actions. El despliegue a Cloudflare y la actualización OTA de la app son automáticos desde `main`. El rendimiento se mide con k6 antes de cada entrega.
 
 ## Restricciones técnicas
 - TypeScript estricto en API y app.

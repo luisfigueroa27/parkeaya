@@ -1,0 +1,15 @@
+{
+  "name": "parkeaya-e2e",
+  "private": true,
+  "description": "Pruebas de extremo a extremo con Playwright: app (exportación web de Expo) y página parkeaya.online",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:app": "playwright test --project=app",
+    "test:web": "playwright test --project=web",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

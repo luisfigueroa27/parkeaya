@@ -1,0 +1,43 @@
+# Pruebas de carga con k6 contra producción (criterio 13). Se ejecutan a mano desde la pestaña
+# Actions para no gastar la cuota diaria del plan gratuito de Workers en cada push.
+name: Pruebas de carga (k6)
+
+on:
+  workflow_dispatch:
+    inputs:
+      escenario:
+        description: 'Escenario a ejecutar'
+        type: choice
+        options: [humo, carga, estres, pico]
+        default: humo
+      api_url:
+        description: 'URL del API'
+        default: 'https://api.parkeaya.online'
+
+permissions:
+  contents: read
+
+jobs:
+  k6:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: grafana/setup-k6-action@v1
+      - name: Ejecutar escenario
+        working-directory: loadtest
+        env:
+          API_URL: ${{ inputs.api_url }}
+          K6_WEB_DASHBOARD: 'true'
+          K6_WEB_DASHBOARD_EXPORT: resultados/${{ inputs.escenario }}.html
+        run: |
+          mkdir -p resultados
+          k6 run --summary-export=resultados/${{ inputs.escenario }}.json escenarios/${{ inputs.escenario }}.js
+      - name: Resumen
+        if: always()
+        working-directory: loadtest
+        run: node resumen.mjs resultados/${{ inputs.escenario }}.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: k6-${{ inputs.escenario }}
+          path: loadtest/resultados/
