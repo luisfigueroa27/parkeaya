@@ -2,15 +2,26 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { optionalAuth } from '../lib/auth';
-import { all, first, now, parseJson } from '../lib/db';
+import { all, batchAll, now, parseJson } from '../lib/db';
 import { isPublicKey, publicFileUrl, verifyFileSignature } from '../lib/files';
 import { boundingBox, haversineKm, HUAMANGA } from '../lib/geo';
 import { badRequest, forbidden, notFound } from '../lib/http';
 import { HOUR } from '../lib/time';
 import { check, query } from '../lib/validate';
-import { availabilityNow, computeAvailability } from '../domain/availability';
+import {
+  availabilityNowQueries,
+  computeAvailability,
+  occupationQueries,
+  sedeSetOf,
+  spacesQuery,
+  summarizeAvailability,
+  toNowSummary,
+  toOccupations,
+  type SedeSet,
+  type SpaceRow,
+} from '../domain/availability';
 import { parseSchedule } from '../domain/schedule';
-import { scheduleSummary, sedeCard, tiposOf, type SedeRow } from '../domain/sedes';
+import { groupTipos, scheduleSummary, sedeCard, tiposQuery, type SedeRow, type TipoRow } from '../domain/sedes';
 import { turnstilePage } from '../integrations/turnstile';
 import { coordinator } from '../durable/SedeCoordinator';
 import { legalPage } from './legal';
@@ -69,16 +80,24 @@ pub.get('/sedes', readReplica, async (c) => {
 async function searchSedes(c: Context<AppEnv>, p: z.infer<typeof searchSchema>, lat: number, lng: number) {
   const box = boundingBox(lat, lng, p.radius);
   const args: unknown[] = [box.minLat, box.maxLat, box.minLng, box.maxLng];
-  let sql = `SELECT * FROM sedes WHERE status = 'aprobada' AND published = 1 AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?`;
+  let where = `status = 'aprobada' AND published = 1 AND lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?`;
   if (p.q) {
-    sql += ' AND (name LIKE ? OR address LIKE ? OR district LIKE ?)';
+    where += ' AND (name LIKE ? OR address LIKE ? OR district LIKE ?)';
     const like = `%${p.q.replace(/[%_]/g, '')}%`;
     args.push(like, like, like);
   }
-  const rows = await all<SedeRow>(c.env.DB, sql + ' LIMIT 300', ...args);
   const t = now();
-  const tipos = await tiposOf(c.env, rows.map((r) => r.id));
-  const avail = await availabilityNow(c.env, rows.map((r) => r.id), p.type ?? null, t);
+  // Sedes, tarifas y disponibilidad en UNA sola ida y vuelta a D1: las consultas de tarifas y
+  // disponibilidad filtran con la misma subconsulta de la búsqueda en lugar de esperar los ids.
+  const set: SedeSet = { sql: `SELECT id FROM sedes WHERE ${where} ORDER BY id LIMIT 300`, args };
+  const [rowsRaw, tiposRaw, ...availRaw] = await batchAll(c.env.DB, [
+    [`SELECT * FROM sedes WHERE ${where} ORDER BY id LIMIT 300`, ...args],
+    tiposQuery(set),
+    ...availabilityNowQueries(set, p.type ?? null, t),
+  ]);
+  const rows = (rowsRaw ?? []) as SedeRow[];
+  const tipos = groupTipos((tiposRaw ?? []) as TipoRow[]);
+  const avail = toNowSummary(rows.map((r) => r.id), availRaw);
 
   let items = rows
     .map((s) => {
@@ -108,18 +127,44 @@ async function searchSedes(c: Context<AppEnv>, p: z.infer<typeof searchSchema>, 
   return c.json({ center: { lat, lng }, radiusKm: p.radius, count: items.length, sedes: items });
 }
 
-export async function loadSedeDetail(c: { env: AppEnv['Bindings'] }, s: SedeRow) {
-  const t = now();
-  const tipos = (await tiposOf(c.env, [s.id])).get(s.id) ?? [];
-  const photos = await all<{ id: string; r2_key: string }>(
-    c.env.DB,
-    "SELECT id, r2_key FROM sede_files WHERE sede_id = ? AND kind = 'foto' ORDER BY position, created_at",
-    s.id,
-  );
-  const accepted = tipos.filter((x) => x.accepted);
-  const perType = await Promise.all(
-    accepted.map(async (x) => {
-      const a = await computeAvailability(c.env, s.id, x.vehicle_type_id, t, t + HOUR, t);
+interface SedeBundle {
+  sede: SedeRow | null;
+  tipos: TipoRow[];
+  photos: { id: string; r2_key: string }[];
+  hostName: string | null;
+  spaces: SpaceRow[];
+  occRows: unknown[][];
+}
+
+/**
+ * Todo lo que necesita la ficha de una cochera en UNA sola ida y vuelta a D1 (`batch`):
+ * la sede, sus tarifas, fotos, anfitrión, espacios y ocupaciones de la próxima hora.
+ */
+async function fetchSedeBundle(env: AppEnv['Bindings'], id: string, t: number): Promise<SedeBundle> {
+  const [sede, tipos, photos, host, spaces, ...occRows] = await batchAll(env.DB, [
+    ['SELECT * FROM sedes WHERE id = ?', id],
+    tiposQuery(sedeSetOf([id])),
+    ["SELECT id, r2_key FROM sede_files WHERE sede_id = ? AND kind = 'foto' ORDER BY position, created_at", id],
+    ['SELECT u.nombres FROM sedes s JOIN users u ON u.id = s.host_id WHERE s.id = ?', id],
+    spacesQuery(id),
+    ...occupationQueries(id, t, t + HOUR, t),
+  ]);
+  return {
+    sede: ((sede ?? []) as SedeRow[])[0] ?? null,
+    tipos: (tipos ?? []) as TipoRow[],
+    photos: (photos ?? []) as { id: string; r2_key: string }[],
+    hostName: ((host ?? []) as { nombres: string }[])[0]?.nombres ?? null,
+    spaces: (spaces ?? []) as SpaceRow[],
+    occRows,
+  };
+}
+
+function buildSedeDetail(env: AppEnv['Bindings'], s: SedeRow, b: SedeBundle, t: number) {
+  const occ = toOccupations(b.occRows, t);
+  const perType = b.tipos
+    .filter((x) => x.accepted)
+    .map((x) => {
+      const a = summarizeAvailability(x, b.spaces, occ, x.vehicle_type_id, t, t + HOUR);
       return {
         vehicleTypeId: x.vehicle_type_id,
         name: x.name,
@@ -131,36 +176,42 @@ export async function loadSedeDetail(c: { env: AppEnv['Bindings'] }, s: SedeRow)
         availableNow: a.available,
         hasSpaces: a.totalSpaces > 0,
       };
-    }),
-  );
+    });
   const sched = parseSchedule(s.schedule_json);
-  const host = await first<{ nombres: string }>(c.env.DB, 'SELECT nombres FROM users WHERE id = ?', s.host_id);
   return {
-    ...sedeCard(c.env, s, tipos, t, {
+    ...sedeCard(env, s, b.tipos, t, {
       availableNow: perType.reduce((acc, x) => acc + x.availableNow, 0),
       capacity: perType.reduce((acc, x) => acc + x.capacity, 0),
     }),
     description: s.description,
     status: s.status,
-    photos: photos.map((p) => ({ id: p.id, url: publicFileUrl(c.env, p.r2_key) })),
+    photos: b.photos.map((p) => ({ id: p.id, url: publicFileUrl(env, p.r2_key) })),
     tipos: perType,
     schedule: sched,
     scheduleSummary: scheduleSummary(sched),
     allowsOvernight: Boolean(s.allows_overnight),
     onsiteMethods: parseJson<string[]>(s.onsite_methods, []),
-    hostFirstName: host?.nombres.split(' ')[0] ?? null,
+    hostFirstName: b.hostName?.split(' ')[0] ?? null,
   };
+}
+
+/** Ficha completa de una sede ya leída (la usa también el panel de administración). */
+export async function loadSedeDetail(c: { env: AppEnv['Bindings'] }, s: SedeRow) {
+  const t = now();
+  return buildSedeDetail(c.env, s, await fetchSedeBundle(c.env, s.id, t), t);
 }
 
 pub.get('/sedes/:id', readReplica, optionalAuth, async (c) => {
   const id = c.req.param('id');
   const u = c.get('user');
   const load = async () => {
-    const s = await first<SedeRow>(c.env.DB, 'SELECT * FROM sedes WHERE id = ?', id);
+    const t = now();
+    const b = await fetchSedeBundle(c.env, id, t);
+    const s = b.sede;
     if (!s) throw notFound('Cochera no encontrada.');
     const visible = s.status === 'aprobada' && s.published === 1;
     if (!visible && !(u && (u.role === 'admin' || u.id === s.host_id))) throw notFound('Cochera no encontrada.');
-    const res = c.json({ sede: await loadSedeDetail(c, s) });
+    const res = c.json({ sede: buildSedeDetail(c.env, s, b, t) });
     // Solo se guarda en caché lo que cualquier persona puede ver
     if (!visible) res.headers.set('cache-control', 'private, no-store');
     return res;

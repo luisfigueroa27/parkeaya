@@ -7,6 +7,7 @@
 | Worker sin estado | Cada solicitud corre en un *isolate* del centro de datos más cercano; Cloudflare crea los que hagan falta. No hay servidores que dimensionar. |
 | Un Durable Object por sede | Las operaciones que consumen capacidad se serializan **por sede**, no globalmente: 100 sedes son 100 coordinadores independientes. |
 | Caché en el borde | Búsquedas (15 s), detalle (30 s), teselas (7 días) y fotos (1 año) se responden sin tocar D1 ni R2 (ADR-008, ADR-009). |
+| Un viaje a D1 por petición | Búsqueda, ficha, disponibilidad y cálculo de cupos al reservar agrupan sus lecturas en un solo `db.batch()`: antes eran 5 a 9 viajes seguidos de ≈ 180 ms desde Lima (ADR-011). |
 | Trabajo en segundo plano | Correos por **Queues** y expiraciones por **Cron** y alarmas: no alargan las respuestas. |
 | Protección | **Rate Limiting** en autenticación, DNI y chat; **Turnstile** contra bots. |
 | Observabilidad | Latencia y errores por ruta en **Analytics Engine** y Workers Logs. |

@@ -10,22 +10,33 @@ import type { AppEnv } from '../env';
  * La clave es una URL interna normalizada, nunca la URL del cliente, para que parámetros
  * irrelevantes (orden, mayúsculas, decimales de más) no fragmenten la caché.
  * Solo funciona en el dominio propio; en *.workers.dev la Cache API no guarda nada.
+ *
+ * La copia guardada en el borde lleva `public, max-age=<ttl>`; al cliente se le envía `no-store`.
+ * Así la vigencia la controla solo el borde: el ajuste "Browser Cache TTL" de la zona (4 h por
+ * defecto) reemplaza los max-age menores que él, y la app o el navegador guardarían la lista horas.
  */
+/** Lo que recibe el cliente: siempre pide datos nuevos; la caché vive en el borde de Cloudflare. */
+export const CLIENT_CACHE_CONTROL = 'no-store';
+
 export async function edgeCached(c: Context<AppEnv>, key: string, ttlSeconds: number, produce: () => Promise<Response>): Promise<Response> {
   const cacheKey = new Request(`https://cache.parkeaya.internal/${key}`);
   const cache = caches.default;
   const hit = await cache.match(cacheKey);
   if (hit) {
     const res = new Response(hit.body, hit);
+    res.headers.set('cache-control', CLIENT_CACHE_CONTROL);
     res.headers.set('x-cache', 'HIT');
     return res;
   }
   const fresh = await produce();
   if (fresh.status !== 200) return fresh;
-  const res = new Response(fresh.body, fresh);
-  res.headers.set('cache-control', `public, max-age=${ttlSeconds}`);
-  c.executionCtx.waitUntil(cache.put(cacheKey, res.clone()));
+  const stored = new Response(fresh.body, fresh);
+  stored.headers.set('cache-control', `public, max-age=${ttlSeconds}`);
+  const res = stored.clone();
+  c.executionCtx.waitUntil(cache.put(cacheKey, stored));
+  res.headers.set('cache-control', CLIENT_CACHE_CONTROL);
   res.headers.set('x-cache', 'MISS');
+  res.headers.set('x-cache-ttl', String(ttlSeconds));
   return res;
 }
 

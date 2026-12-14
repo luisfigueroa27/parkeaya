@@ -21,5 +21,6 @@ La búsqueda de cocheras (`GET /sedes`) es la ruta más usada: la llama el inici
 - La lista puede mostrar la disponibilidad con hasta 15 s de atraso. El detalle se corrige en vivo por WebSocket y la reserva siempre se valida en el Durable Object, así que nunca se vende un espacio ocupado.
 - Menos filas leídas en D1 (cuota diaria del plan gratuito) y menor latencia.
 - La Cache API solo funciona en el dominio propio (`api.parkeaya.online`), no en `*.workers.dev`.
+- La copia del borde lleva `public, max-age=15` (o 30), pero al cliente se le responde `no-store` y la vigencia se informa en `x-cache-ttl`. La verificación del dominio mostró que el ajuste **Browser Cache TTL** de la zona (4 h por defecto) convertía `max-age=15` en `max-age=14400`, y un navegador habría mostrado la misma lista durante horas. Las respuestas sin cabecera propia (perfil, reservas, pagos) salen con `private, no-store`.
 - La replicación de lectura está en beta y se activa en el panel de D1 (**Settings › Enable Read Replication**); sin activarla, las sesiones funcionan igual contra la primaria.
 - Verificado por pruebas de integración (`test/integration/busqueda-y-cache.test.ts`) y por k6 (métrica `cache_hit_busqueda`).

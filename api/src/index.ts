@@ -30,8 +30,13 @@ app.use('*', async (c, next) => {
 app.use('*', async (c, next) => {
   const started = Date.now();
   await next();
-  c.header('x-content-type-options', 'nosniff');
-  c.header('referrer-policy', 'strict-origin-when-cross-origin');
+  if (c.res.status !== 101) {
+    c.header('x-content-type-options', 'nosniff');
+    c.header('referrer-policy', 'strict-origin-when-cross-origin');
+    // Sin cabecera propia, la respuesta es dinámica o personal (perfil, reservas, pagos): nadie la guarda.
+    // Sin esto, el ajuste "Browser Cache TTL" de Cloudflare podría añadir max-age=14400.
+    if (!c.res.headers.has('cache-control')) c.header('cache-control', 'private, no-store');
+  }
   const route = c.req.routePath || c.req.path;
   // Las teselas servidas desde la caché no se registran: son muchas y no aportan a las métricas
   if (c.res.headers.get('x-tile-cache') === 'HIT') return;

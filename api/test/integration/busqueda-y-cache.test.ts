@@ -33,10 +33,20 @@ describe('caché en el borde (ADR-009, criterio 11)', () => {
     const q = '/sedes?lat=-13.16&lng=-74.22&radius=3&type=vt_auto';
     const a = await call('GET', q);
     expect(a.headers.get('x-cache')).toBe('MISS');
-    expect(a.headers.get('cache-control')).toBe('public, max-age=15');
+    // La vigencia la controla el borde; al teléfono o al navegador se le pide no guardar
+    expect(a.headers.get('cache-control')).toBe('no-store');
+    expect(a.headers.get('x-cache-ttl')).toBe('15');
     const b = await call('GET', q);
     expect(b.headers.get('x-cache')).toBe('HIT');
+    expect(b.headers.get('cache-control')).toBe('no-store');
     expect(b.data).toEqual(a.data);
+  });
+
+  it('los datos personales nunca se guardan en cachés intermedias ni del navegador', async () => {
+    const driver = await login(...DEMO.conductor);
+    const me = await call('GET', '/me', { token: driver.accessToken });
+    expect(me.status).toBe(200);
+    expect(me.headers.get('cache-control')).toBe('private, no-store');
   });
 
   it('búsquedas a menos de 50 m comparten la misma entrada', async () => {

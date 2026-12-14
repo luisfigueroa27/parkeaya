@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1 | Identificación del problema y requerimientos | Informe | Informe final, capítulos 1 y 2; `specs/001-…/spec.md` |
 | 2 | Análisis y diseño del sistema | Informe | Informe final (casos de uso, modelo de dominio, secuencias); `docs/ARQUITECTURA.md` |
-| 3 | Arquitectura de bajo y alto nivel | Hecho | Informe, capítulos 4 y 5; `docs/ARQUITECTURA.md`; ADR-001 a ADR-010 |
+| 3 | Arquitectura de bajo y alto nivel | Hecho | Informe, capítulos 4 y 5; `docs/ARQUITECTURA.md`; ADR-001 a ADR-011 |
 | 4 | Desarrollo basado en SDD | Hecho | `.specify/memory/constitution.md` (v1.2), `specs/001-…` y `specs/002-calidad-y-escalabilidad` (spec → plan → tareas) |
 | 5 | Pruebas unitarias e integración | Hecho | API: 70 pruebas Vitest en `workerd`, 67 % de líneas ([evidencia](evidencias/pruebas-unitarias-integracion-api.txt)); app: 12 pruebas Jest ([evidencia](evidencias/pruebas-app-jest.txt)) |
 | 6 | Pruebas End to End | Hecho | 28 E2E del API ([evidencia](evidencias/pruebas-e2e.txt)) y 8 E2E con Playwright, incluido el flujo de reserva y pago en la app ([evidencia](evidencias/pruebas-e2e-playwright.txt)) |

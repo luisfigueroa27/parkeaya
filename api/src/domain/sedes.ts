@@ -1,5 +1,6 @@
 import type { Env } from '../env';
-import { all, parseJson } from '../lib/db';
+import { all, parseJson, type Query } from '../lib/db';
+import { sedeSetOf, type SedeSet } from './availability';
 import { publicFileUrl } from '../lib/files';
 import { hhmmToMinutes, limaParts } from '../lib/time';
 import { isOpenAt, parseSchedule, type Schedule } from './schedule';
@@ -39,21 +40,29 @@ export interface TipoRow {
   late_fee_hour_cents: number;
 }
 
-export async function tiposOf(env: Env, sedeIds: string[]): Promise<Map<string, TipoRow[]>> {
-  const map = new Map<string, TipoRow[]>();
-  if (!sedeIds.length) return map;
-  const rows = await all<TipoRow>(
-    env.DB,
+/** Tarifas y capacidad por tipo de vehículo de un conjunto de sedes. */
+export function tiposQuery(set: SedeSet): Query {
+  return [
     `SELECT st.*, vt.name, vt.icon FROM sede_tipos st JOIN vehicle_types vt ON vt.id = st.vehicle_type_id
-     WHERE st.sede_id IN (${sedeIds.map(() => '?').join(',')}) ORDER BY vt.created_at, vt.name`,
-    ...sedeIds,
-  );
+     WHERE st.sede_id IN (${set.sql}) ORDER BY vt.created_at, vt.name`,
+    ...set.args,
+  ];
+}
+
+export function groupTipos(rows: TipoRow[]): Map<string, TipoRow[]> {
+  const map = new Map<string, TipoRow[]>();
   for (const r of rows) {
     const list = map.get(r.sede_id) ?? [];
     list.push(r);
     map.set(r.sede_id, list);
   }
   return map;
+}
+
+export async function tiposOf(env: Env, sedeIds: string[]): Promise<Map<string, TipoRow[]>> {
+  if (!sedeIds.length) return new Map();
+  const [sql, ...args] = tiposQuery(sedeSetOf(sedeIds));
+  return groupTipos(await all<TipoRow>(env.DB, sql, ...args));
 }
 
 const DIAS_CORTOS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];

@@ -17,6 +17,19 @@ export async function run(db: D1Database, sql: string, ...params: unknown[]): Pr
   return r.meta.changes ?? 0;
 }
 
+/** Una consulta con sus parámetros, lista para agruparse en `batchAll`. */
+export type Query = [sql: string, ...params: unknown[]];
+
+/**
+ * Varias lecturas en una sola ida y vuelta a D1 (`db.batch`). Desde Lima cada viaje a la base cuesta
+ * del orden de 150–200 ms, así que agrupar consultas independientes reduce mucho la latencia.
+ */
+export async function batchAll(db: D1Database, queries: Query[]): Promise<unknown[][]> {
+  if (!queries.length) return [];
+  const res = await db.batch(queries.map(([sql, ...params]) => db.prepare(sql).bind(...params)));
+  return res.map((r) => r.results ?? []);
+}
+
 export function stmt(db: D1Database, sql: string, ...params: unknown[]): D1PreparedStatement {
   return db.prepare(sql).bind(...params);
 }
