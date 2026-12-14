@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Keyboard, Platform, Pressable, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useMutation } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { api, errorMessage } from '@/lib/api';
 import { useUserLocation } from '@/lib/hooks';
 import type { SedeCard } from '@/lib/types';
-import { Txt } from '@/components/ui';
+import { KeyboardSafe, Txt } from '@/components/ui';
 import { ParkingCard } from '@/components/ParkingCard';
 import { C, F, R, S } from '@/theme';
 
@@ -31,6 +31,14 @@ export default function Asistente() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [text, setText] = useState('');
   const list = useRef<FlatList<Msg>>(null);
+
+  // Al abrir el teclado, la conversación baja hasta el último mensaje para que se vea lo que se escribe
+  useEffect(() => {
+    const sub = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', () =>
+      setTimeout(() => list.current?.scrollToEnd({ animated: true }), 60),
+    );
+    return () => sub.remove();
+  }, []);
 
   const ask = useMutation({
     mutationFn: (history: Msg[]) =>
@@ -56,7 +64,7 @@ export default function Asistente() {
 
   return (
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: C.piedra }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={64}>
+      <KeyboardSafe>
         <View style={{ paddingHorizontal: S.xl, paddingTop: S.lg, paddingBottom: S.md, flexDirection: 'row', gap: S.md, alignItems: 'center' }}>
           <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.anil, alignItems: 'center', justifyContent: 'center' }}>
             <Ionicons name="sparkles" size={22} color={C.retama} />
@@ -71,6 +79,8 @@ export default function Asistente() {
           data={messages}
           keyExtractor={(m) => m.id}
           contentContainerStyle={{ paddingHorizontal: S.xl, paddingBottom: S.lg, gap: S.md, flexGrow: 1 }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}
           ListEmptyComponent={
             <View style={{ flex: 1, justifyContent: 'flex-end', gap: S.sm, paddingTop: S.xl }}>
@@ -142,7 +152,7 @@ export default function Asistente() {
         <Txt v="caption" center style={{ backgroundColor: C.surface, paddingBottom: 6 }}>
           Parki no hace reservas ni pagos, y puede equivocarse.
         </Txt>
-      </KeyboardAvoidingView>
+      </KeyboardSafe>
     </SafeAreaView>
   );
 }

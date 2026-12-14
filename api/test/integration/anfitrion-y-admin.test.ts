@@ -71,6 +71,50 @@ describe('anfitrión: finanzas, retiros y reportes (RF-083 a RF-098)', () => {
   });
 });
 
+describe('operadores del anfitrión (RF-007)', () => {
+  it('muestra el nombre de RENIEC antes de crear la cuenta y rechaza DNI ya registrados', async () => {
+    const host = await login(...DEMO.anfitrion);
+    const r = await call('POST', '/host/operators/dni', { token: host.accessToken, json: { dni: '45678912' } });
+    expect(r.status).toBe(200);
+    expect(r.data.nombres.length).toBeGreaterThan(0);
+    expect(r.data.apellidoPaterno.length).toBeGreaterThan(0);
+    expect((await call('POST', '/host/operators/dni', { token: host.accessToken, json: { dni: '10000003' } })).status).toBe(409);
+    // Un conductor no puede consultar DNI de terceros
+    const driver = await login(...DEMO.conductor);
+    expect((await call('POST', '/host/operators/dni', { token: driver.accessToken, json: { dni: '45678912' } })).status).toBe(403);
+  });
+
+  it('cambia a un operador de cochera y cierra sus sesiones', async () => {
+    const host = await login(...DEMO.anfitrion);
+    const created = await call('POST', '/host/operators', {
+      token: host.accessToken,
+      json: { dni: '45678913', email: 'operador.cambio@test.pe', password: 'Operador2026', sedeId: 'sede_plaza' },
+    });
+    expect(created.status).toBe(201);
+    const op = await login('45678913', 'Operador2026');
+    expect((await call('GET', '/me', { token: op.accessToken })).status).toBe(200);
+
+    const moved = await call('PATCH', `/host/operators/${created.data.id}`, { token: host.accessToken, json: { sedeId: 'sede_arco' } });
+    expect(moved.status).toBe(200);
+    expect(moved.data.sessionsClosed).toBe(true);
+    const list = await call('GET', '/host/operators', { token: host.accessToken });
+    const row = list.data.operators.find((o: { id: string }) => o.id === created.data.id);
+    expect(row.sedeId).toBe('sede_arco');
+    // Deja de operar la sede anterior al instante, aunque su token siga vigente
+    expect((await call('POST', '/ops/sede_plaza/walkins', { token: op.accessToken, json: { plate: 'MOV-001', vehicleTypeId: 'vt_auto' } })).status).toBe(403);
+    const sedes = await call('GET', '/ops/sedes', { token: op.accessToken });
+    expect(sedes.data.sedes.map((s: { id: string }) => s.id)).toEqual(['sede_arco']);
+    // Y no puede renovar la sesión: debe volver a entrar
+    expect((await call('POST', '/auth/refresh', { json: { refreshToken: op.refreshToken } })).status).toBe(401);
+    // No se puede asignar una sede que no es del anfitrión
+    expect((await call('PATCH', `/host/operators/${created.data.id}`, { token: host.accessToken, json: { sedeId: 'sede_inexistente' } })).status).toBeGreaterThanOrEqual(403);
+    // Desactivado, pierde el acceso en la siguiente solicitud
+    const again = await login('45678913', 'Operador2026');
+    await call('PATCH', `/host/operators/${created.data.id}`, { token: host.accessToken, json: { active: false } });
+    expect((await call('GET', '/ops/sede_arco/summary', { token: again.accessToken })).status).toBe(401);
+  });
+});
+
 describe('súper administrador (RF-028 a RF-034)', () => {
   it('no aprueba una sede sin fotos; la aprueba después de subirlas', async () => {
     const admin = await login(...DEMO.admin);

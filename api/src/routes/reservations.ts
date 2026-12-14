@@ -73,7 +73,7 @@ async function payUrl(env: Env, userId: string, reservationId: string, holdExpir
   return `${env.PUBLIC_API_URL}/pay/checkout?t=${encodeURIComponent(ticket)}`;
 }
 
-// Crea la reserva con retención de 10 minutos mientras se paga (RF-040, RF-049)
+// Crea la reserva con retención de 5 minutos mientras se paga (RF-040, RF-049)
 reservations.post('/', async (c) => {
   const b = await body(c, requestSchema);
   const p = await prepare(c.env, c.var.user.id, b);

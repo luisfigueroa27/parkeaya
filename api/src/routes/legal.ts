@@ -6,7 +6,7 @@ import type { Env } from '../env';
 const TERMINOS = [
   ['Objeto', 'ParkeaYa es una plataforma que conecta a conductores con anfitriones que ofrecen espacios de estacionamiento en Huamanga. ParkeaYa no opera las cocheras: cada anfitrión es responsable de su servicio.'],
   ['Cuentas', 'Para reservar o publicar una cochera debes registrarte con tu DNI, que validamos con RENIEC a través de un proveedor autorizado. Eres responsable de mantener tu contraseña en reserva.'],
-  ['Reservas y pagos', 'El pago en línea se procesa con Culqi; ParkeaYa no almacena los datos de tu tarjeta. Mientras pagas, el espacio queda retenido hasta 10 minutos. La reserva se confirma solo cuando el pago es aprobado.'],
+  ['Reservas y pagos', 'El pago en línea se procesa con Culqi; ParkeaYa no almacena los datos de tu tarjeta. Mientras pagas, el espacio queda retenido hasta 5 minutos. La reserva se confirma solo cuando el pago es aprobado.'],
   ['Cancelaciones', 'Puedes cancelar hasta una hora antes del inicio y recibirás la devolución del 80 % del importe en un plazo estimado de 2 a 3 días hábiles. Si cancelas con menos de una hora de anticipación, no hay devolución.'],
   ['Ampliaciones y retrasos', 'Puedes ampliar tu reserva hasta 20 minutos antes de que termine, si hay disponibilidad. Si retiras tu vehículo después de la hora de fin, la cochera puede cobrarte la tarifa por retraso que publica.'],
   ['Comisión', 'ParkeaYa cobra una comisión del 10 % sobre el importe de cada reserva pagada en línea. Los anfitriones pueden solicitar la liquidación de su saldo desde S/ 100.'],

@@ -13,7 +13,7 @@ Fuente de verdad: `api/migrations/0001_init.sql`. Diagrama entidad-relación en 
 | `sede_tipos` | Tipos aceptados: capacidad general y tarifas | Céntimos enteros |
 | `spaces`, `space_types` | Espacios numerados y tipos que admiten | No se suman a la capacidad general (RF-023) |
 | `reservations` | Reservas | `pendiente_pago → procesando_pago → confirmada → en_curso → finalizada`; `cancelada`, `expirada` |
-| `reservation_extensions` | Ampliaciones con pago | Retención de 10 min |
+| `reservation_extensions` | Ampliaciones con pago | Retención de 5 min |
 | `payments`, `refunds` | Cargos y devoluciones de Culqi | Un pago válido por reserva o ampliación (índice único) |
 | `webhook_events` | Eventos de Culqi | Id del evento como clave: idempotencia |
 | `entries` | Entradas y salidas | Una entrada por reserva; cobros presenciales y medio de pago |

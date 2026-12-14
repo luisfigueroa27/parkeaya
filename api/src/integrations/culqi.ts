@@ -77,6 +77,51 @@ export async function createCharge(
   };
 }
 
+/**
+ * Orden de Culqi para el Checkout multipago (v4). Sin una orden, el Checkout solo muestra tarjetas;
+ * con ella aparece también Yape. Yape y tarjeta terminan igual: Culqi entrega un token y el backend
+ * crea el cargo con `createCharge`, así que la orden no mueve dinero por sí sola.
+ * Devuelve null si Culqi no la crea: el pago sigue disponible con tarjeta.
+ */
+export async function createOrder(
+  env: Env,
+  p: {
+    amountCents: number;
+    description: string;
+    orderNumber: string;
+    expiresAtMs: number;
+    client: { first_name: string; last_name: string; email: string; phone_number: string };
+  },
+): Promise<string | null> {
+  try {
+    const r = await fetch(`${API}/orders`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${secret(env)}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        amount: p.amountCents,
+        currency_code: 'PEN',
+        description: p.description.slice(0, 80),
+        order_number: p.orderNumber.slice(0, 40),
+        expiration_date: Math.floor(p.expiresAtMs / 1000),
+        confirm: false,
+        client_details: {
+          first_name: p.client.first_name.slice(0, 50),
+          last_name: p.client.last_name.slice(0, 50),
+          email: p.client.email,
+          phone_number: p.client.phone_number,
+        },
+      }),
+    });
+    const j = (await r.json().catch(() => ({}))) as { id?: string; object?: string; merchant_message?: string; user_message?: string };
+    if (r.ok && j.id) return j.id;
+    console.warn('Culqi no creó la orden; el Checkout mostrará solo tarjeta', r.status, j.merchant_message ?? j.user_message ?? '');
+    return null;
+  } catch (err) {
+    console.warn('Culqi no respondió al crear la orden', err);
+    return null;
+  }
+}
+
 export async function getCharge(env: Env, chargeId: string): Promise<CulqiCharge | null> {
   const r = await fetch(`${API}/charges/${encodeURIComponent(chargeId)}`, {
     headers: { authorization: `Bearer ${secret(env)}` },

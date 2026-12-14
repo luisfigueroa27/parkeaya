@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -32,6 +33,19 @@ export function Txt({ v = 'body', style, color, center, ...rest }: TextProps & {
 
 // ───────────── Pantalla ─────────────
 
+/**
+ * Mantiene visibles los campos cuando se abre el teclado. Desde Android 15 las apps se dibujan de borde
+ * a borde y la ventana ya no se encoge con el teclado, así que el espacio se reserva aquí (Android e iOS).
+ */
+export function KeyboardSafe({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  if (Platform.OS === 'web') return <View style={[{ flex: 1 }, style]}>{children}</View>;
+  return (
+    <KeyboardAvoidingView behavior="padding" style={[{ flex: 1 }, style]}>
+      {children}
+    </KeyboardAvoidingView>
+  );
+}
+
 export function Screen({
   children,
   scroll = true,
@@ -52,19 +66,22 @@ export function Screen({
   const inner = padded ? { paddingHorizontal: S.xl, paddingBottom: S.xxl } : null;
   return (
     <SafeAreaView edges={edges} style={{ flex: 1, backgroundColor: bg }}>
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={[inner, { flexGrow: 1 }]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          refreshControl={refreshControl}
-        >
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[{ flex: 1 }, inner]}>{children}</View>
-      )}
-      {footer}
+      <KeyboardSafe>
+        {scroll ? (
+          <ScrollView
+            contentContainerStyle={[inner, { flexGrow: 1 }]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            showsVerticalScrollIndicator={false}
+            refreshControl={refreshControl}
+          >
+            {children}
+          </ScrollView>
+        ) : (
+          <View style={[{ flex: 1 }, inner]}>{children}</View>
+        )}
+        {footer}
+      </KeyboardSafe>
     </SafeAreaView>
   );
 }

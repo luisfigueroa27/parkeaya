@@ -1,15 +1,25 @@
 // Convierte el resumen JSON de k6 (--summary-export) en una tabla Markdown para el informe.
-// Uso: node resumen.mjs resultados/carga.json
-import { readFileSync } from 'node:fs';
+// Uso: node resumen.mjs resultados/carga.json ../docs/evidencias/k6-carga.md
+// Con un segundo argumento escribe el archivo en UTF-8 (en PowerShell, `| Out-File` estropea las tildes).
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename } from 'node:path';
 
-const file = process.argv[2];
+const [file, out] = process.argv.slice(2);
+if (!file) {
+  console.error('Uso: node resumen.mjs resultados/<escenario>.json [salida.md]');
+  process.exit(1);
+}
 const s = JSON.parse(readFileSync(file, 'utf8'));
+const escenario = basename(file.replace(/\\/g, '/'), '.json');
+const fecha = new Intl.DateTimeFormat('es-PE', { dateStyle: 'long', timeZone: 'America/Lima' }).format(statSync(file).mtime);
 const m = s.metrics;
 const ms = (x) => (x === undefined ? '—' : `${Number(x).toFixed(0)} ms`);
 const pct = (x) => (x === undefined ? '—' : `${(x * 100).toFixed(2)} %`);
 const d = m.http_req_duration ?? {};
 const lines = [
-  `### Resultado k6: ${file.split('/').pop().replace('.json', '')}`,
+  `### Resultado k6: ${escenario}`,
+  '',
+  `Fecha de ejecución: ${fecha}.`,
   '',
   '| Métrica | Valor |',
   '|---|---|',
@@ -32,4 +42,10 @@ const lines = [
     Object.entries(v.thresholds ?? {}).map(([t, failed]) => `| ${name}: ${t} | ${failed ? 'NO CUMPLE' : 'cumple'} |`),
   ),
 ].filter((x) => x !== null);
-console.log(lines.join('\n'));
+const md = lines.join('\n') + '\n';
+if (out) {
+  writeFileSync(out, md, 'utf8');
+  console.log(`Guardado en ${out}`);
+} else {
+  process.stdout.write(md);
+}

@@ -19,9 +19,10 @@ Leyenda: `[X]` hecha y verificada · `[ ]` pendiente · `[P]` paralelizable
 - [X] T121 API de sesiones de D1 en rutas de solo lectura
 - [X] T122 Revisión de índices con `EXPLAIN QUERY PLAN`
 - [X] T123 Scripts k6 (humo, carga, estrés, pico, reservas concurrentes) y reporte; validados en local
-- [ ] T124 Ejecutar carga, estrés y pico contra producción y guardar los reportes
+- [X] T125 Reducir la latencia de lectura a un solo viaje a D1 por petición (ADR-011): p95 de 1,63 s a 251 ms
+- [ ] T124 Ejecutar carga, estrés y pico contra producción y guardar los reportes (carga hecha)
 - [ ] T133 Configurar los secretos de GitHub y verificar el primer despliegue automático
-- [ ] T143 Ejecutar `scripts/verificar-dominio.mjs` y aplicar los ajustes del panel (HSTS, DNSSEC, redirección www)
+- [ ] T143 Ejecutar `scripts/verificar-dominio.mjs` y aplicar los ajustes del panel (verificado 22/23; falta HSTS)
 
 ## Fase 4 · Entrega continua (HU-12)
 - [X] T130 Workflow `ci.yml`

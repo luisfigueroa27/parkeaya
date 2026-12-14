@@ -11,11 +11,11 @@ import { sedeCard, tiposOf, todayHours, type SedeRow } from './sedes';
 // ───────────── Conocimiento base (RAG con Vectorize) ─────────────
 
 /** Cambia este valor al editar la FAQ para que el cron vuelva a indexarla. */
-export const FAQ_VERSION = 'v1';
+export const FAQ_VERSION = 'v2'; // v2: retención de 5 minutos
 
 export const FAQ: { id: string; title: string; text: string }[] = [
   { id: 'cancelacion', title: 'Cancelaciones', text: 'Puedes cancelar una reserva confirmada hasta una hora antes del inicio y recibes la devolución del 80 % del importe en 2 a 3 días hábiles. Si cancelas con menos de una hora de anticipación no hay devolución. Una reserva pendiente de pago se puede cancelar sin costo.' },
-  { id: 'retencion', title: 'Retención durante el pago', text: 'Al iniciar una reserva, el espacio queda retenido 10 minutos mientras pagas. Si no completas el pago en ese tiempo, la retención se libera automáticamente y tendrás que reservar de nuevo.' },
+  { id: 'retencion', title: 'Retención durante el pago', text: 'Al iniciar una reserva, el espacio queda retenido 5 minutos mientras pagas. Si no completas el pago en ese tiempo, la retención se libera automáticamente y tendrás que reservar de nuevo.' },
   { id: 'ampliacion', title: 'Ampliar una reserva', text: 'Puedes ampliar una reserva por horas completas hasta 20 minutos antes de que termine, siempre que haya disponibilidad. La ampliación se paga en línea con Culqi.' },
   { id: 'retraso', title: 'Salida con retraso', text: 'Si retiras tu vehículo después de la hora de fin, la cochera puede cobrarte la tarifa por retraso que publica, por cada hora iniciada, con una tolerancia de 10 minutos. Ese cobro se paga en la cochera.' },
   { id: 'anticipacion', title: 'Anticipación y duración', text: 'Puedes reservar con hasta 7 días de anticipación. Las reservas por horas duran como mínimo una hora. Algunas cocheras aceptan reservas por días calendario.' },

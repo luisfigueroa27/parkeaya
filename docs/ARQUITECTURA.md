@@ -120,11 +120,11 @@ sequenceDiagram
   W->>DO: createHold(...)
   Note over DO: Cola en memoria: se atiende uno a la vez
   DO->>D1: disponibilidad (barrido de intervalos)
-  DO->>D1: INSERT reserva pendiente_pago (retención 10 min)
+  DO->>D1: INSERT reserva pendiente_pago (retención 5 min)
   DO-->>W: ok (C1)
   DO->>D1: disponibilidad (ya cuenta la de C1)
   DO-->>W: 409 sin_disponibilidad (C2)
-  DO->>DO: alarma a los 10 min: expira si no pagó
+  DO->>DO: alarma a los 5 min: expira si no pagó
   DO-->>C1: WebSocket: cambió la disponibilidad
 ```
 

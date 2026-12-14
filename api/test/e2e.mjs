@@ -70,7 +70,7 @@ await test('Salud del Worker y D1', async () => {
 await test('Configuración pública', async () => {
   const r = await call('GET', '/config');
   expectStatus(r, 200);
-  expect(r.data.rules.holdMinutes === 10, 'regla de retención');
+  expect(r.data.rules.holdMinutes === 5, 'regla de retención: 5 minutos (especificación 003)');
 });
 
 await test('Búsqueda por cercanía ordena por distancia (RF-037)', async () => {

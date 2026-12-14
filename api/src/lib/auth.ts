@@ -42,14 +42,16 @@ export const requireAuth = (...roles: Role[]) =>
     const user = await readUser(c);
     if (!user) throw unauthorized();
     // Comprobación en BD: cuentas desactivadas o eliminadas pierden acceso de inmediato
-    const row = await first<{ active: number; deleted_at: number | null }>(
+    const row = await first<{ active: number; deleted_at: number | null; sede_id: string | null }>(
       c.env.DB,
-      'SELECT active, deleted_at FROM users WHERE id = ?',
+      'SELECT active, deleted_at, sede_id FROM users WHERE id = ?',
       user.id,
     );
     if (!row || !row.active || row.deleted_at) throw unauthorized('Tu cuenta no está activa.');
     if (roles.length && !roles.includes(user.role)) throw forbidden();
-    c.set('user', user);
+    // La sede del operador se toma de la BD y no del token (que dura hasta 1 h): si el anfitrión
+    // lo cambia de cochera, deja de operar la anterior en la siguiente solicitud.
+    c.set('user', user.role === 'operador' ? { ...user, sedeId: row.sede_id } : user);
     await next();
   });
 
@@ -64,6 +66,7 @@ export const optionalAuth = createMiddleware<AppEnv>(async (c, next) => {
 export async function assertSedeOperator(env: Env, user: AuthUser, sedeId: string) {
   if (user.role === 'admin') return;
   if (user.role === 'operador') {
+    // user.sedeId viene de la BD (requireAuth), no del token
     if (user.sedeId !== sedeId) throw forbidden('No estás asignado a esta sede.');
     return;
   }

@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { WebPanel } from '@/components/WebPanel';
 import { alertDialog, toast } from '@/components/Dialog';
+import { useConfig } from '@/lib/hooks';
 import { IconButton, Txt } from '@/components/ui';
 import { C, S } from '@/theme';
 
@@ -16,6 +17,7 @@ import { C, S } from '@/theme';
 export default function Pago() {
   const { url, reservationId, kind } = useLocalSearchParams<{ url: string; reservationId: string; kind?: string }>();
   const qc = useQueryClient();
+  const holdMinutes = useConfig().data?.rules.holdMinutes ?? 5;
   const done = useRef(false);
 
   const finish = (path: 'ok' | 'closed' | 'expired') => {
@@ -27,7 +29,7 @@ export default function Pago() {
       toast(kind === 'ampliacion' ? 'Ampliación pagada' : '¡Reserva confirmada!');
       router.replace({ pathname: '/reserva/[id]', params: { id: reservationId, nuevo: kind === 'ampliacion' ? undefined : '1' } });
     } else if (path === 'expired') {
-      alertDialog('Se liberó tu espacio', 'Pasaron los 10 minutos de retención. Puedes volver a reservar.');
+      alertDialog('Se liberó tu espacio', `Pasaron los ${holdMinutes} minutos de retención. Puedes volver a reservar.`);
       router.replace({ pathname: '/reserva/[id]', params: { id: reservationId } });
     } else {
       router.replace({ pathname: '/reserva/[id]', params: { id: reservationId } });

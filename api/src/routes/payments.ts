@@ -8,7 +8,7 @@ import { HttpError, badRequest, unauthorized } from '../lib/http';
 import { formatSoles } from '../lib/money';
 import { formatLima } from '../lib/time';
 import { body, zEmail } from '../lib/validate';
-import { createCharge, createRefund, getCharge } from '../integrations/culqi';
+import { createCharge, createOrder, createRefund, getCharge } from '../integrations/culqi';
 import { confirmPayment, loadTarget, lockForPayment, recordFailedPayment, releaseLock } from '../domain/payments';
 
 export const payments = new Hono<AppEnv>();
@@ -44,16 +44,36 @@ payments.get('/pay/checkout', async (c) => {
   const r = target.reservation;
   if (r.driver_id !== p.sub) return c.html(simplePage('Enlace inválido', 'Este pago no corresponde a tu cuenta.'), 403);
   const sede = await first<{ name: string; address: string }>(c.env.DB, 'SELECT name, address FROM sedes WHERE id = ?', r.sede_id);
-  const user = await first<{ email: string; nombres: string; apellido_paterno: string }>(c.env.DB, 'SELECT email, nombres, apellido_paterno FROM users WHERE id = ?', p.sub);
+  const user = await first<{ email: string; nombres: string; apellido_paterno: string; phone: string | null }>(
+    c.env.DB,
+    'SELECT email, nombres, apellido_paterno, phone FROM users WHERE id = ?',
+    p.sub,
+  );
   const holdExpiresAt = target.extension ? target.extension.hold_expires_at : r.hold_expires_at ?? 0;
   const pending = target.extension ? target.extension.status === 'pendiente_pago' : r.status === 'pendiente_pago';
   if (!pending || holdExpiresAt <= now()) {
     const paid = target.extension ? target.extension.status === 'pagada' : ['confirmada', 'en_curso'].includes(r.status);
-    return c.html(simplePage(paid ? 'Pago registrado' : 'Retención vencida', paid ? 'Este pago ya fue confirmado.' : 'Pasaron los 10 minutos de retención. Vuelve a la app para reservar otra vez.', paid ? { type: 'paid', reservationId: r.id } : { type: 'expired' }));
+    return c.html(simplePage(paid ? 'Pago registrado' : 'Retención vencida', paid ? 'Este pago ya fue confirmado.' : 'Pasaron los 5 minutos de retención. Vuelve a la app para reservar otra vez.', paid ? { type: 'paid', reservationId: r.id } : { type: 'expired' }));
   }
   const title = target.extension ? `Ampliación de ${target.extension.hours} h` : `Reserva ${r.code}`;
   const when = target.extension ? `Hasta ${formatLima(target.extension.new_end_at)}` : `${formatLima(r.start_at)} → ${formatLima(r.end_at, false)}`;
   const demo = c.env.PAYMENTS_MODE === 'demo';
+  // La orden habilita Yape en el Checkout; se reutiliza mientras dure la retención
+  let order: string | null = null;
+  if (!demo && user?.phone && c.env.CULQI_SECRET_KEY) {
+    const key = `culqi_order:${r.id}:${target.extension?.id ?? 'reserva'}`;
+    order = await c.env.CACHE.get(key);
+    if (!order) {
+      order = await createOrder(c.env, {
+        amountCents: target.amountCents,
+        description: target.extension ? `Ampliación ${r.code}` : `Reserva ${r.code}`,
+        orderNumber: `${r.code}-${Date.now().toString(36)}`,
+        expiresAtMs: now() + 60 * 60_000,
+        client: { first_name: user.nombres, last_name: user.apellido_paterno, email: user.email, phone_number: user.phone },
+      });
+      if (order) await c.env.CACHE.put(key, order, { expirationTtl: Math.max(60, Math.ceil((holdExpiresAt - now()) / 1000) + 60) });
+    }
+  }
   const cfg = {
     ticket,
     amount: target.amountCents,
@@ -64,6 +84,7 @@ payments.get('/pay/checkout', async (c) => {
     title: `ParkeaYa · ${title}`,
     holdExpiresAt,
     reservationId: r.id,
+    order,
     demo,
   };
   return c.html(`<!doctype html><html lang="es"><head><meta charset="utf-8">
@@ -93,7 +114,7 @@ ${demo ? '' : '<script src="https://js.culqi.com/checkout-js"></script>'}
 <div class="card">
 <div class="row"><span class="muted">Horario</span><b>${esc(when)}</b></div>
 <div class="row"><span class="muted">Placa</span><b>${esc(r.plate)}</b></div>
-<div class="row"><span class="muted">Retención</span><span class="timer" id="timer">10:00</span></div>
+<div class="row"><span class="muted">Retención</span><span class="timer" id="timer">05:00</span></div>
 ${demo ? '<div class="row"><span class="muted">Modo</span><span class="badge">DEMO · sin cobro real</span></div>' : ''}
 </div>
 <button class="btn" id="pay">${demo ? 'Simular pago aprobado' : 'Pagar ' + formatSoles(target.amountCents)}</button>
@@ -117,7 +138,7 @@ async function charge(tokenId){btn.disabled=true;show('Procesando pago…',true)
 if(CFG.demo){btn.onclick=function(){charge('demo')}}
 else{
   var culqi=new CulqiCheckout(CFG.publicKey,{
-    settings:{title:CFG.title,currency:'PEN',amount:CFG.amount},
+    settings:Object.assign({title:CFG.title,currency:'PEN',amount:CFG.amount},CFG.order?{order:CFG.order}:{}),
     client:{email:CFG.email,firstName:CFG.firstName,lastName:CFG.lastName},
     options:{lang:'auto',installments:false,modal:true,paymentMethods:{tarjeta:true,yape:true,billetera:false,bancaMovil:false,agente:false,cuotealo:false},paymentMethodsSort:['tarjeta','yape']},
     appearance:{theme:'default',menuType:'sidebar',buttonCardPayText:'Pagar',logo:null,defaultStyle:{bannerColor:'#161A33',buttonBackground:'#C8235F',menuColor:'#C8235F',linksColor:'#C8235F',buttonTextColor:'#FFFFFF',priceColor:'#161A33'}}

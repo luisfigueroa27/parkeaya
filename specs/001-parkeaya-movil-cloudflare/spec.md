@@ -20,7 +20,7 @@ Como conductor quiero reservar un espacio para mi vehículo y pagar con Culqi.
 
 1. Elijo un vehículo activo, la modalidad (horas o días), el día y la hora. (RF-040, RF-015)
 2. Hasta 7 días de anticipación; mínimo 1 hora; respeta el horario de la sede y el permiso nocturno. (RF-041 a RF-044)
-3. Al confirmar, el espacio queda retenido 10 minutos mientras pago; si no pago, se libera. (RF-049)
+3. Al confirmar, el espacio queda retenido 5 minutos mientras pago con tarjeta o Yape; si no pago, se libera. (RF-049; ajustado de 10 a 5 minutos en la especificación 003)
 4. Dos conductores no pueden quedarse con el mismo espacio. (RF-045 a RF-048)
 5. Pago con tarjeta o Yape en el checkout de Culqi; la reserva se confirma solo si el cargo es exitoso. (RF-059 a RF-061)
 6. Recibo un correo de confirmación. (RF-075)

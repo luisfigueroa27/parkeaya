@@ -23,7 +23,7 @@ import {
 import { parseSchedule } from '../domain/schedule';
 import { groupTipos, scheduleSummary, sedeCard, tiposQuery, type SedeRow, type TipoRow } from '../domain/sedes';
 import { turnstilePage } from '../integrations/turnstile';
-import { coordinator } from '../durable/SedeCoordinator';
+import { coordinator, HOLD_MINUTES } from '../durable/SedeCoordinator';
 import { legalPage } from './legal';
 import { cacheKey, edgeCached, readReplica } from '../lib/cache';
 
@@ -40,7 +40,7 @@ pub.get('/config', (c) =>
     supportWhatsapp: c.env.SUPPORT_WHATSAPP,
     defaultCenter: HUAMANGA,
     legal: { terminos: `${c.env.PUBLIC_API_URL}/legal/terminos`, privacidad: `${c.env.PUBLIC_API_URL}/legal/privacidad` },
-    rules: { holdMinutes: 10, maxAdvanceDays: 7, cancelRefundPercent: 80, cancelMinHours: 1, extendBeforeMinutes: 20, minWithdrawalCents: 10000 },
+    rules: { holdMinutes: HOLD_MINUTES, maxAdvanceDays: 7, cancelRefundPercent: 80, cancelMinHours: 1, extendBeforeMinutes: 20, minWithdrawalCents: 10000 },
   }),
 );
 

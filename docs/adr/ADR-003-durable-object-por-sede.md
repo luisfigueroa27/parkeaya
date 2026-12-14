@@ -8,7 +8,7 @@ RF-048 exige que solicitudes simultáneas no excedan la capacidad ni asignen el 
 
 ## Decisión
 
-Todas las operaciones que consumen capacidad (retención, ampliación y entrada sin reserva) pasan por el Durable Object `SedeCoordinator` de la sede, que las ejecuta una tras otra con una cola en memoria. El mismo objeto programa una alarma para liberar la retención de 10 minutos (RF-049) y difunde los cambios por WebSocket.
+Todas las operaciones que consumen capacidad (retención, ampliación y entrada sin reserva) pasan por el Durable Object `SedeCoordinator` de la sede, que las ejecuta una tras otra con una cola en memoria. El mismo objeto programa una alarma para liberar la retención de 5 minutos (RF-049) y difunde los cambios por WebSocket.
 
 ## Consecuencias
 

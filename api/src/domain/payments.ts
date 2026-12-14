@@ -44,7 +44,7 @@ export async function lockForPayment(env: Env, target: PayTarget): Promise<void>
     const cur = await first<{ status: string }>(env.DB, 'SELECT status FROM reservation_extensions WHERE id = ?', target.extension.id);
     if (cur?.status === 'pagada') throw new HttpError(409, 'ya_pagado', 'Esta ampliación ya está pagada.');
     if (cur?.status === 'procesando_pago') throw new HttpError(409, 'pago_en_proceso', 'Tu pago se está procesando.');
-    throw new HttpError(410, 'retencion_vencida', 'Pasaron los 10 minutos de retención. Vuelve a solicitar la ampliación.');
+    throw new HttpError(410, 'retencion_vencida', 'Pasaron los 5 minutos de retención. Vuelve a solicitar la ampliación.');
   }
   const n = await run(
     env.DB,
@@ -58,7 +58,7 @@ export async function lockForPayment(env: Env, target: PayTarget): Promise<void>
   const cur = await first<{ status: string }>(env.DB, 'SELECT status FROM reservations WHERE id = ?', target.reservation.id);
   if (cur?.status === 'confirmada' || cur?.status === 'en_curso') throw new HttpError(409, 'ya_pagado', 'Esta reserva ya está pagada.');
   if (cur?.status === 'procesando_pago') throw new HttpError(409, 'pago_en_proceso', 'Tu pago se está procesando.');
-  throw new HttpError(410, 'retencion_vencida', 'Pasaron los 10 minutos de retención y liberamos el espacio. Vuelve a reservar.');
+  throw new HttpError(410, 'retencion_vencida', 'Pasaron los 5 minutos de retención y liberamos el espacio. Vuelve a reservar.');
 }
 
 export async function releaseLock(env: Env, target: PayTarget) {

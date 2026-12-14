@@ -6,7 +6,9 @@ import { fail, type Result } from '../lib/http';
 import { randomCode } from '../lib/crypto';
 import { MINUTE } from '../lib/time';
 
-export const HOLD_MS = 10 * MINUTE; // RF-049: retención máxima de 10 minutos mientras se paga
+/** RF-049: retención máxima mientras se paga. La app y la página de pago la leen de /config (holdMinutes). */
+export const HOLD_MINUTES = 5;
+export const HOLD_MS = HOLD_MINUTES * MINUTE;
 
 export interface HoldInput {
   sedeId: string;

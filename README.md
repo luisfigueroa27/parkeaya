@@ -35,7 +35,7 @@ El inicio de la app muestra solo las cocheras, en **lista** o en **mapa**.
 | Anti-bots | **Turnstile** (registro, login, recuperación) | `api/src/integrations/turnstile.ts`, `app/src/components/Turnstile.tsx` |
 | Reservas sin sobreventa | **Durable Objects** (uno por sede) | `api/src/durable/SedeCoordinator.ts` |
 | Disponibilidad en vivo | **WebSockets** en el Durable Object (hibernación) | `useLiveAvailability` en `app/src/lib/hooks.ts` |
-| Liberar retenciones de 10 min | **Alarmas** del Durable Object + **Cron Triggers** | `api/src/jobs/cron.ts` |
+| Liberar retenciones de 5 min | **Alarmas** del Durable Object + **Cron Triggers** | `api/src/jobs/cron.ts` |
 | Correos | **Queues** + **Email Service** | `api/src/jobs/queue.ts` |
 | Caché de DNI y códigos | **KV** | `api/src/integrations/dni.ts` |
 | Límites anti abuso | **Rate Limiting** binding | `wrangler.jsonc` → `ratelimits` |

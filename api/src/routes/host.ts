@@ -5,7 +5,7 @@ import { requireAuth } from '../lib/auth';
 import { hashPassword } from '../lib/crypto';
 import { all, audit, first, now, parseJson, placeholders, run, stmt, uid } from '../lib/db';
 import { publicFileUrl, signedFileUrl, storeImage } from '../lib/files';
-import { badRequest, conflict, forbidden, notFound } from '../lib/http';
+import { badRequest, conflict, forbidden, notFound, tooMany } from '../lib/http';
 import { MIN_WITHDRAWAL_CENTS } from '../lib/money';
 import { limaDateToUtc, DAY, formatLima } from '../lib/time';
 import { body, query, zCents, zDate, zDni, zEmail, zHHMM, zPassword, zPhone } from '../lib/validate';
@@ -397,6 +397,19 @@ host.delete('/vehicle-types/:id', async (c) => {
 
 // ───────────── Operadores (RF-007) ─────────────
 
+// Consulta previa del DNI: el anfitrión ve el nombre de RENIEC mientras llena el formulario.
+// El resultado queda en la caché de DNI (KV), así que crear la cuenta después no repite la consulta.
+host.post('/operators/dni', async (c) => {
+  const b = await body(c, z.object({ dni: zDni }));
+  if (c.env.RL_DNI) {
+    const { success } = await c.env.RL_DNI.limit({ key: `opdni:${c.var.user.id}` });
+    if (!success) throw tooMany('Hiciste muchas consultas de DNI. Espera un minuto.');
+  }
+  if (await first(c.env.DB, 'SELECT id FROM users WHERE dni = ? AND deleted_at IS NULL', b.dni)) throw conflict('Ese DNI ya tiene una cuenta en ParkeaYa.');
+  const d = await lookupDni(c.env, b.dni);
+  return c.json({ dni: d.dni, nombres: d.nombres, apellidoPaterno: d.apellidoPaterno, apellidoMaterno: d.apellidoMaterno, demo: d.source === 'demo' });
+});
+
 host.get('/operators', async (c) => {
   const rows = await all(
     c.env.DB,
@@ -453,7 +466,8 @@ host.patch('/operators/:id', async (c) => {
   );
   if (b.active === false || b.sedeId) await run(c.env.DB, 'UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL', now(), op.id);
   await audit(c.env, c.var.user.id, 'operador_actualizado', 'user', op.id, b);
-  return c.json({ ok: true });
+  // Al cambiar de sede o desactivarlo, se cierran sus sesiones: vuelve a entrar ya con la sede nueva
+  return c.json({ ok: true, sessionsClosed: b.active === false || Boolean(b.sedeId) });
 });
 
 // ───────────── Reservas de mis sedes ─────────────

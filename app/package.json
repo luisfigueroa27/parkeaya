@@ -67,7 +67,8 @@
       "src/lib/format.ts",
       "src/lib/images.ts",
       "src/components/brand.tsx",
-      "src/components/ParkingCard.tsx"
+      "src/components/ParkingCard.tsx",
+      "src/app/anfitrion/operadores.tsx"
     ],
     "setupFiles": [
       "<rootDir>/jest.setup.tsx"

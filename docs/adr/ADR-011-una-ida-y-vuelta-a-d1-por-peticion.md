@@ -38,6 +38,15 @@ Agrupar todas las lecturas de una petición en **un solo `db.batch()`**, que D1 
 
 ## Consecuencias
 
-- La latencia sin caché pasa a ser aproximadamente un viaje a D1 más el trabajo del Worker. El resultado medido está en `docs/evidencias/k6-humo.md` y `docs/evidencias/k6-carga.md`.
+- La latencia sin caché pasa a ser aproximadamente un viaje a D1 más el trabajo del Worker. Medido con k6 contra producción:
+
+  | Prueba | p95 antes | p95 después |
+  |---|---|---|
+  | Humo (todas las solicitudes) | 1 630 ms | 306 ms |
+  | Carga, 50 usuarios: búsqueda | 1 280 ms (humo) | 255 ms |
+  | Carga, 50 usuarios: ficha de la cochera | 1 810 ms (humo) | 150 ms |
+  | Carga, 50 usuarios: todas las solicitudes | no cumplía | 251 ms, 0 % errores |
+
+  Evidencia: `docs/evidencias/k6-humo.md`, `docs/evidencias/k6-carga.md` y `docs/evidencias/k6-carga.html`.
 - `batch` corre las sentencias en una transacción implícita: las lecturas de una petición ven un estado coherente de la base.
 - Las pruebas unitarias cubren el cálculo puro (`test/unit/disponibilidad.test.ts`) y las de integración comprueban que búsqueda, ficha y reservas devuelven lo mismo que antes.

@@ -5,6 +5,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { api, errorMessage } from '@/lib/api';
 import { useUser } from '@/lib/auth';
+import { useConfig } from '@/lib/hooks';
 import { dateKey, dayLabel, fromDateKey, hour, lima, pad, soles, duration } from '@/lib/format';
 import type { Reservation, SedeDetail, Vehicle } from '@/lib/types';
 import { Banner, Button, Card, Chip, ChipRow, Empty, KV, Loading, Screen, Section, Segmented, Stepper, StickyFooter, TopBar, Txt } from '@/components/ui';
@@ -44,6 +45,7 @@ function hourSlots(sede: SedeDetail, day: string): string[] {
 export default function Reservar() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const user = useUser();
+  const holdMinutes = useConfig().data?.rules.holdMinutes ?? 5;
   const sedeQ = useQuery({ queryKey: ['sede', id], queryFn: () => api<{ sede: SedeDetail }>(`/sedes/${id}`) });
   const vehQ = useQuery({ queryKey: ['vehicles'], queryFn: () => api<{ vehicles: Vehicle[] }>('/me/vehicles'), enabled: !!user });
   const sede = sedeQ.data?.sede;
@@ -143,7 +145,7 @@ export default function Reservar() {
             onPress={() => create.mutate()}
           />
           <Txt v="caption" center>
-            Retenemos tu espacio 10 minutos mientras pagas con Culqi.
+            Retenemos tu espacio {holdMinutes} minutos mientras pagas con tarjeta o Yape.
           </Txt>
         </StickyFooter>
       }

@@ -1,73 +1,106 @@
+
  RUN  v4.1.12 /home/claude/pk/api
       Coverage enabled with istanbul
- ✓ test/integration/anfitrion-y-admin.test.ts > flujo completo de una reserva en la cochera (RF-055, RF-066, RF-069) > reserva que empieza ahora → entrada → ampliación pagada → salida 299ms
- ✓ test/integration/anfitrion-y-admin.test.ts > flujo completo de una reserva en la cochera (RF-055, RF-066, RF-069) > la cotización calcula 10 % y respeta los 7 días de anticipación 41ms
- ✓ test/integration/anfitrion-y-admin.test.ts > anfitrión: finanzas, retiros y reportes (RF-083 a RF-098) > retiro mínimo de S/ 100 y sin superar el saldo 37ms
- ✓ test/integration/anfitrion-y-admin.test.ts > anfitrión: finanzas, retiros y reportes (RF-083 a RF-098) > reportes del día y exportación CSV 93ms
+
+ ✓ test/integration/anfitrion-y-admin.test.ts > flujo completo de una reserva en la cochera (RF-055, RF-066, RF-069) > reserva que empieza ahora → entrada → ampliación pagada → salida 265ms
+ ✓ test/integration/anfitrion-y-admin.test.ts > flujo completo de una reserva en la cochera (RF-055, RF-066, RF-069) > la cotización calcula 10 % y respeta los 7 días de anticipación 35ms
+ ✓ test/integration/anfitrion-y-admin.test.ts > anfitrión: finanzas, retiros y reportes (RF-083 a RF-098) > retiro mínimo de S/ 100 y sin superar el saldo 42ms
+ ✓ test/integration/anfitrion-y-admin.test.ts > anfitrión: finanzas, retiros y reportes (RF-083 a RF-098) > reportes del día y exportación CSV 64ms
+ ✓ test/integration/anfitrion-y-admin.test.ts > operadores del anfitrión (RF-007) > muestra el nombre de RENIEC antes de crear la cuenta y rechaza DNI ya registrados 62ms
+ ✓ test/integration/anfitrion-y-admin.test.ts > operadores del anfitrión (RF-007) > cambia a un operador de cochera y cierra sus sesiones 135ms
+ ✓ test/integration/anfitrion-y-admin.test.ts > súper administrador (RF-028 a RF-034) > no aprueba una sede sin fotos; la aprueba después de subirlas 94ms
+stderr | test/integration/anfitrion-y-admin.test.ts > asistente sin Workers AI (modo de respaldo) > responde con cocheras reales aunque el modelo no esté disponible
 Modelo @cf/zai-org/glm-4.7-flash falló, uso respaldo TypeError: Cannot read properties of undefined (reading 'run')
+    at callModel (/home/claude/pk/api/src/domain/assistant.ts:268:17)
+    at runAssistant (/home/claude/pk/api/src/domain/assistant.ts:287:38)
+    at async /home/claude/pk/api/src/routes/chat.ts:25:18
+    at async dispatch (/home/claude/pk/api/node_modules/hono/dist/compose.js:35:11)
+    at async /home/claude/pk/api/src/lib/auth.ts:62:3
+    at async dispatch (/home/claude/pk/api/node_modules/hono/dist/compose.js:35:11)
+    at async /home/claude/pk/api/src/index.ts:32:3
+    at async dispatch (/home/claude/pk/api/node_modules/hono/dist/compose.js:35:11)
+    at async cors (/home/claude/pk/api/node_modules/hono/dist/middleware/cors/index.js:103:3)
+    at async dispatch (/home/claude/pk/api/node_modules/hono/dist/compose.js:35:11)
+
+stderr | test/integration/anfitrion-y-admin.test.ts > asistente sin Workers AI (modo de respaldo) > responde con cocheras reales aunque el modelo no esté disponible
 Workers AI no respondió TypeError: Cannot read properties of undefined (reading 'run')
- ✓ test/integration/anfitrion-y-admin.test.ts > súper administrador (RF-028 a RF-034) > no aprueba una sede sin fotos; la aprueba después de subirlas 103ms
- ✓ test/integration/anfitrion-y-admin.test.ts > cuenta y vehículos del conductor (RF-007, RF-012 a RF-015) > lista vehículos, evita placas duplicadas y edita el perfil 31ms
- ✓ test/integration/anfitrion-y-admin.test.ts > asistente sin Workers AI (modo de respaldo) > responde con cocheras reales aunque el modelo no esté disponible 19ms
- ✓ test/integration/reservas-y-pagos.test.ts > Durable Object por sede: sin sobreventa (RF-048, ADR-003) > 8 reservas simultáneas para 3 espacios → exactamente 3 aceptadas 85ms
- ✓ test/integration/reservas-y-pagos.test.ts > pago, comisión y ledger (RF-050, RF-059, RF-062) > el pago confirma la reserva y separa 10 % para la plataforma 39ms
- ✓ test/integration/reservas-y-pagos.test.ts > pago, comisión y ledger (RF-050, RF-059, RF-062) > otro conductor no puede ver la reserva 41ms
- ✓ test/integration/reservas-y-pagos.test.ts > pago, comisión y ledger (RF-050, RF-059, RF-062) > cancelar con 1 h o más devuelve el 80 % y libera el espacio 31ms
- ✓ test/integration/reservas-y-pagos.test.ts > tareas programadas (Cron, RF-049) > una retención vencida pasa a expirada y libera capacidad 10ms
- ✓ test/integration/reservas-y-pagos.test.ts > webhook de Culqi idempotente (RF-060) > el mismo evento se procesa una sola vez 7ms
- ✓ test/integration/operacion-y-archivos.test.ts > operación de la sede (RF-066 a RF-071) > entrada sin reserva cobra un bloque de 30 min y exige medio de pago 114ms
- ✓ test/integration/operacion-y-archivos.test.ts > operación de la sede (RF-066 a RF-071) > un operador no puede operar otra sede (autorización por recurso) 27ms
- ✓ test/integration/operacion-y-archivos.test.ts > archivos en R2 (RF-026, RF-029) > rechaza archivos que no son imágenes 27ms
+    at callModel (/home/claude/pk/api/src/domain/assistant.ts:268:17)
+    at runAssistant (/home/claude/pk/api/src/domain/assistant.ts:291:38)
+    at async /home/claude/pk/api/src/routes/chat.ts:25:18
+    at async dispatch (/home/claude/pk/api/node_modules/hono/dist/compose.js:35:11)
+    at async /home/claude/pk/api/src/lib/auth.ts:62:3
+    at async dispatch (/home/claude/pk/api/node_modules/hono/dist/compose.js:35:11)
+    at async /home/claude/pk/api/src/index.ts:32:3
+    at async dispatch (/home/claude/pk/api/node_modules/hono/dist/compose.js:35:11)
+    at async cors (/home/claude/pk/api/node_modules/hono/dist/middleware/cors/index.js:103:3)
+    at async dispatch (/home/claude/pk/api/node_modules/hono/dist/compose.js:35:11)
+
+ ✓ test/integration/anfitrion-y-admin.test.ts > cuenta y vehículos del conductor (RF-007, RF-012 a RF-015) > lista vehículos, evita placas duplicadas y edita el perfil 40ms
+ ✓ test/integration/anfitrion-y-admin.test.ts > asistente sin Workers AI (modo de respaldo) > responde con cocheras reales aunque el modelo no esté disponible 22ms
+ ✓ test/integration/reservas-y-pagos.test.ts > Durable Object por sede: sin sobreventa (RF-048, ADR-003) > 8 reservas simultáneas para 3 espacios → exactamente 3 aceptadas 72ms
+ ✓ test/integration/reservas-y-pagos.test.ts > pago, comisión y ledger (RF-050, RF-059, RF-062) > el pago confirma la reserva y separa 10 % para la plataforma 35ms
+ ✓ test/integration/reservas-y-pagos.test.ts > pago, comisión y ledger (RF-050, RF-059, RF-062) > otro conductor no puede ver la reserva 42ms
+ ✓ test/integration/reservas-y-pagos.test.ts > pago, comisión y ledger (RF-050, RF-059, RF-062) > cancelar con 1 h o más devuelve el 80 % y libera el espacio 25ms
+ ✓ test/integration/reservas-y-pagos.test.ts > tareas programadas (Cron, RF-049) > una retención vencida pasa a expirada y libera capacidad 11ms
+ ✓ test/integration/reservas-y-pagos.test.ts > webhook de Culqi idempotente (RF-060) > el mismo evento se procesa una sola vez 10ms
+ ✓ test/integration/operacion-y-archivos.test.ts > operación de la sede (RF-066 a RF-071) > entrada sin reserva cobra un bloque de 30 min y exige medio de pago 109ms
+ ✓ test/integration/operacion-y-archivos.test.ts > operación de la sede (RF-066 a RF-071) > un operador no puede operar otra sede (autorización por recurso) 24ms
+ ✓ test/integration/operacion-y-archivos.test.ts > archivos en R2 (RF-026, RF-029) > rechaza archivos que no son imágenes 25ms
 stdout | test/integration/operacion-y-archivos.test.ts > cola de correos (Queues) > el consumidor confirma los mensajes procesados
 [correo simulado] para=a@test.pe asunto="Prueba"
 Hola
- ✓ test/integration/operacion-y-archivos.test.ts > archivos en R2 (RF-026, RF-029) > foto pública con caché inmutable; recibo privado solo con firma 68ms
+
+ ✓ test/integration/operacion-y-archivos.test.ts > archivos en R2 (RF-026, RF-029) > foto pública con caché inmutable; recibo privado solo con firma 62ms
  ✓ test/integration/operacion-y-archivos.test.ts > cola de correos (Queues) > el consumidor confirma los mensajes procesados 2ms
- ✓ test/integration/busqueda-y-cache.test.ts > búsqueda y detalle de cocheras (RF-035 a RF-039) > ordena por distancia y no muestra sedes pendientes 31ms
- ✓ test/integration/busqueda-y-cache.test.ts > búsqueda y detalle de cocheras (RF-035 a RF-039) > filtra por tipo y precio máximo, ordena por precio 10ms
- ✓ test/integration/busqueda-y-cache.test.ts > búsqueda y detalle de cocheras (RF-035 a RF-039) > detalle con tarifas y capacidad por tipo 18ms
- ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > la segunda búsqueda igual sale de la caché sin consultar D1 14ms
- ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > búsquedas a menos de 50 m comparten la misma entrada 14ms
- ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > el detalle se guarda 30 s para el público, pero el anfitrión lo ve siempre al día 45ms
- ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > las respuestas de solo lectura devuelven el marcador de réplica de D1 cuando existe 3ms
+ ✓ test/integration/autenticacion.test.ts > identidad y acceso (RF-001 a RF-006) > registro con DNI: nombres de RENIEC, contraseña fuerte y DNI único 78ms
+ ✓ test/integration/autenticacion.test.ts > identidad y acceso (RF-001 a RF-006) > login correcto, contraseña incorrecta y refresh con rotación 51ms
+ ✓ test/integration/autenticacion.test.ts > identidad y acceso (RF-001 a RF-006) > rutas protegidas exigen sesión y rol 56ms
+ ✓ test/integration/busqueda-y-cache.test.ts > búsqueda y detalle de cocheras (RF-035 a RF-039) > ordena por distancia y no muestra sedes pendientes 40ms
+ ✓ test/integration/busqueda-y-cache.test.ts > búsqueda y detalle de cocheras (RF-035 a RF-039) > filtra por tipo y precio máximo, ordena por precio 7ms
+ ✓ test/integration/busqueda-y-cache.test.ts > búsqueda y detalle de cocheras (RF-035 a RF-039) > detalle con tarifas y capacidad por tipo 7ms
+ ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > la segunda búsqueda igual sale de la caché sin consultar D1 9ms
+ ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > los datos personales nunca se guardan en cachés intermedias ni del navegador 28ms
+ ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > búsquedas a menos de 50 m comparten la misma entrada 9ms
+ ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > el detalle se guarda 30 s para el público, pero el anfitrión lo ve siempre al día 31ms
+ ✓ test/integration/busqueda-y-cache.test.ts > caché en el borde (ADR-009, criterio 11) > las respuestas de solo lectura devuelven el marcador de réplica de D1 cuando existe 4ms
  ✓ test/integration/busqueda-y-cache.test.ts > proxy de teselas del mapa (ADR-008) > rechaza teselas fuera de Ayacucho sin llamar al proveedor 3ms
- ✓ test/integration/busqueda-y-cache.test.ts > proxy de teselas del mapa (ADR-008) > la primera tesela va al proveedor y la segunda sale de la caché 6ms
- ✓ test/integration/autenticacion.test.ts > identidad y acceso (RF-001 a RF-006) > registro con DNI: nombres de RENIEC, contraseña fuerte y DNI único 68ms
- ✓ test/integration/autenticacion.test.ts > identidad y acceso (RF-001 a RF-006) > login correcto, contraseña incorrecta y refresh con rotación 39ms
- ✓ test/integration/autenticacion.test.ts > identidad y acceso (RF-001 a RF-006) > rutas protegidas exigen sesión y rol 55ms
- ✓ test/unit/seguridad.test.ts > contraseñas con PBKDF2 (RNF-01) > verifica la contraseña correcta y rechaza otra 2ms
- ✓ test/unit/seguridad.test.ts > contraseñas con PBKDF2 (RNF-01) > usa sal aleatoria 2ms
- ✓ test/unit/seguridad.test.ts > utilidades criptográficas > base64url ida y vuelta 0ms
- ✓ test/unit/seguridad.test.ts > utilidades criptográficas > HMAC determinista y comparación en tiempo constante 1ms
+ ✓ test/integration/busqueda-y-cache.test.ts > proxy de teselas del mapa (ADR-008) > la primera tesela va al proveedor y la segunda sale de la caché 7ms
+ ✓ test/unit/seguridad.test.ts > contraseñas con PBKDF2 (RNF-01) > verifica la contraseña correcta y rechaza otra 3ms
+ ✓ test/unit/seguridad.test.ts > contraseñas con PBKDF2 (RNF-01) > usa sal aleatoria 1ms
+ ✓ test/unit/seguridad.test.ts > utilidades criptográficas > base64url ida y vuelta 1ms
+ ✓ test/unit/seguridad.test.ts > utilidades criptográficas > HMAC determinista y comparación en tiempo constante 3ms
  ✓ test/unit/seguridad.test.ts > tokens JWT por tipo > acepta su tipo y rechaza otro tipo o un token alterado 2ms
- ✓ test/unit/seguridad.test.ts > tokens JWT por tipo > rechaza tokens vencidos 0ms
+ ✓ test/unit/seguridad.test.ts > tokens JWT por tipo > rechaza tokens vencidos 2ms
  ✓ test/unit/seguridad.test.ts > archivos privados con URL firmada (RF-026) > solo las fotos públicas son públicas 0ms
  ✓ test/unit/seguridad.test.ts > archivos privados con URL firmada (RF-026) > la firma vale para su archivo y vence 1ms
  ✓ test/unit/disponibilidad.test.ts > barrido de intervalos para la disponibilidad (RF-045, RF-046) > sin ocupaciones el máximo es 0 1ms
  ✓ test/unit/disponibilidad.test.ts > barrido de intervalos para la disponibilidad (RF-045, RF-046) > cuenta superposiciones simultáneas 0ms
- ✓ test/unit/disponibilidad.test.ts > barrido de intervalos para la disponibilidad (RF-045, RF-046) > una salida y una entrada en el mismo instante no se superponen 1ms
- ✓ test/unit/disponibilidad.test.ts > barrido de intervalos para la disponibilidad (RF-045, RF-046) > solo cuenta lo que cae dentro de la ventana consultada 0ms
- ✓ test/unit/disponibilidad.test.ts > barrido de intervalos para la disponibilidad (RF-045, RF-046) > escala a muchas reservas 4ms
+ ✓ test/unit/disponibilidad.test.ts > barrido de intervalos para la disponibilidad (RF-045, RF-046) > una salida y una entrada en el mismo instante no se superponen 0ms
+ ✓ test/unit/disponibilidad.test.ts > barrido de intervalos para la disponibilidad (RF-045, RF-046) > solo cuenta lo que cae dentro de la ventana consultada 1ms
+ ✓ test/unit/disponibilidad.test.ts > barrido de intervalos para la disponibilidad (RF-045, RF-046) > escala a muchas reservas 5ms
+ ✓ test/unit/disponibilidad.test.ts > cálculo de disponibilidad sobre datos ya leídos (una sola ida y vuelta a D1) > descuenta reservas en zona general y espacios numerados ocupados 2ms
+ ✓ test/unit/disponibilidad.test.ts > cálculo de disponibilidad sobre datos ya leídos (una sola ida y vuelta a D1) > un tipo no aceptado por la sede no tiene cupos 1ms
+ ✓ test/unit/disponibilidad.test.ts > cálculo de disponibilidad sobre datos ya leídos (una sola ida y vuelta a D1) > ignora la reserva que se está modificando (ampliaciones) 1ms
  ✓ test/unit/horarios.test.ts > hora de Lima (UTC−5) > convierte ida y vuelta 3ms
  ✓ test/unit/horarios.test.ts > hora de Lima (UTC−5) > valida fechas y formatea 1ms
- ✓ test/unit/horarios.test.ts > horario de atención (RF-018, RF-042, RF-043) > abre a las 07:00 y cierra a las 22:00 1ms
+ ✓ test/unit/horarios.test.ts > horario de atención (RF-018, RF-042, RF-043) > abre a las 07:00 y cierra a las 22:00 0ms
  ✓ test/unit/horarios.test.ts > horario de atención (RF-018, RF-042, RF-043) > rechaza reservas fuera del horario o que cruzan la noche 1ms
  ✓ test/unit/horarios.test.ts > horario de atención (RF-018, RF-042, RF-043) > sede 24 horas siempre atiende 0ms
  ✓ test/unit/horarios.test.ts > horario de atención (RF-018, RF-042, RF-043) > día cerrado no tiene ventana 0ms
  ✓ test/unit/horarios.test.ts > horario de atención (RF-018, RF-042, RF-043) > un horario dañado usa el horario por defecto 1ms
- ✓ test/unit/validaciones.test.ts > validaciones de entrada (RF-001, RF-012) > DNI de 8 dígitos y celular peruano 2ms
+ ✓ test/unit/validaciones.test.ts > validaciones de entrada (RF-001, RF-012) > DNI de 8 dígitos y celular peruano 1ms
  ✓ test/unit/validaciones.test.ts > validaciones de entrada (RF-001, RF-012) > normaliza placa y correo 1ms
- ✓ test/unit/validaciones.test.ts > validaciones de entrada (RF-001, RF-012) > contraseña con letras y números, horas HH:MM 0ms
+ ✓ test/unit/validaciones.test.ts > validaciones de entrada (RF-001, RF-012) > contraseña con letras y números, horas HH:MM 1ms
  ✓ test/unit/validaciones.test.ts > búsqueda geográfica (RF-037) > haversine: Plaza de Armas a un punto a ~1.1 km 0ms
- ✓ test/unit/validaciones.test.ts > búsqueda geográfica (RF-037) > la caja contiene el círculo de búsqueda 0ms
- ✓ test/unit/validaciones.test.ts > teselas del mapa solo para Ayacucho (ADR-008) > acepta Huamanga y rechaza Lima en zoom alto 1ms
+ ✓ test/unit/validaciones.test.ts > búsqueda geográfica (RF-037) > la caja contiene el círculo de búsqueda 1ms
+ ✓ test/unit/validaciones.test.ts > teselas del mapa solo para Ayacucho (ADR-008) > acepta Huamanga y rechaza Lima en zoom alto 0ms
  ✓ test/unit/validaciones.test.ts > claves de caché estables (ADR-009) > ignora el orden y los valores vacíos 0ms
- ✓ test/unit/reservas.test.ts > ventana de una reserva (RF-040 a RF-044) > por horas dentro del horario 2ms
- ✓ test/unit/reservas.test.ts > ventana de una reserva (RF-040 a RF-044) > rechaza inicio pasado, más de 7 días y duración inválida 1ms
- ✓ test/unit/reservas.test.ts > ventana de una reserva (RF-040 a RF-044) > respeta la modalidad de la sede 0ms
- ✓ test/unit/reservas.test.ts > ventana de una reserva (RF-040 a RF-044) > por días: un día sin pernocte, varios días solo si la sede lo permite 1ms
- ✓ test/unit/precios.test.ts > tarifas (RF-019, RF-045) > cobra por horas y por días 1ms
- ✓ test/unit/precios.test.ts > tarifas (RF-019, RF-045) > priceFor separa comisión y monto del anfitrión 1ms
+ ✓ test/unit/reservas.test.ts > ventana de una reserva (RF-040 a RF-044) > por horas dentro del horario 4ms
+ ✓ test/unit/reservas.test.ts > ventana de una reserva (RF-040 a RF-044) > rechaza inicio pasado, más de 7 días y duración inválida 0ms
+ ✓ test/unit/reservas.test.ts > ventana de una reserva (RF-040 a RF-044) > respeta la modalidad de la sede 1ms
+ ✓ test/unit/reservas.test.ts > ventana de una reserva (RF-040 a RF-044) > por días: un día sin pernocte, varios días solo si la sede lo permite 0ms
+ ✓ test/unit/precios.test.ts > tarifas (RF-019, RF-045) > cobra por horas y por días 2ms
+ ✓ test/unit/precios.test.ts > tarifas (RF-019, RF-045) > priceFor separa comisión y monto del anfitrión 0ms
  ✓ test/unit/precios.test.ts > comisión y reglas económicas (RF-062) > aplica 10 % y el resto es del anfitrión 0ms
  ✓ test/unit/precios.test.ts > comisión y reglas económicas (RF-062) > redondea al céntimo y nunca pierde dinero 0ms
  ✓ test/unit/precios.test.ts > comisión y reglas económicas (RF-062) > constantes de devolución y retiro 0ms
@@ -75,14 +108,17 @@ Hola
  ✓ test/unit/precios.test.ts > cobro sin reserva por bloques de 30 min (RF-071) > suma bloques iniciados 0ms
  ✓ test/unit/precios.test.ts > cobro por retraso con 10 min de tolerancia (RF-057) > no cobra dentro de la tolerancia 0ms
  ✓ test/unit/precios.test.ts > cobro por retraso con 10 min de tolerancia (RF-057) > cobra cada hora iniciada después de la tolerancia 0ms
+
  Test Files  11 passed (11)
-      Tests  70 passed (70)
-   Start at  16:04:21
-   Duration  23.55s (transform 2.68s, setup 13.70s, import 252ms, tests 1.55s, environment 0ms)
+      Tests  76 passed (76)
+   Start at  15:18:41
+   Duration  25.30s (transform 2.74s, setup 14.61s, import 366ms, tests 1.67s, environment 0ms)
+
  % Coverage report from istanbul
+
 =============================== Coverage summary ===============================
-Statements   : 61.97% ( 1361/2196 )
-Branches     : 46.65% ( 684/1466 )
-Functions    : 66.23% ( 257/388 )
-Lines        : 67.13% ( 1242/1850 )
+Statements   : 63.19% ( 1420/2247 )
+Branches     : 48.03% ( 732/1524 )
+Functions    : 68.14% ( 276/405 )
+Lines        : 68.2% ( 1289/1890 )
 ================================================================================

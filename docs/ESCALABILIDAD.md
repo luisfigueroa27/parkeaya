@@ -30,7 +30,9 @@ Ver [`api/database/README.md`](../api/database/README.md): índices medidos con 
 |---|---|---|
 | 60 reservas simultáneas para 10 espacios | Local | 10 aceptadas, 50 rechazadas, 0 errores ([k6-local.md](evidencias/k6-local.md)) |
 | Humo (2 usuarios, 30 s) | Local | p95 28 ms, 0 % errores |
-| Carga (50 usuarios, 4 min) | Producción | Ver `evidencias/k6-carga.md` tras ejecutarlo |
+| Humo, antes de ADR-011 | Producción | p95 1,63 s, 0 % errores: **no cumplía** el umbral de 800 ms |
+| Humo, después de ADR-011 | Producción | p95 306 ms, 0 % errores ([k6-humo.md](evidencias/k6-humo.md)) |
+| Carga (50 usuarios, 4 min) | Producción | 11 218 solicitudes, 33,8/s, p95 251 ms, máximo 530 ms, 0 % errores, 63,9 % de búsquedas desde la caché ([k6-carga.md](evidencias/k6-carga.md), [reporte HTML](evidencias/k6-carga.html)) |
 | Estrés (hasta 150 usuarios) | Producción | Ver `evidencias/k6-estres.md` tras ejecutarlo |
 | Pico (200 usuarios en 10 s) | Producción | Ver `evidencias/k6-pico.md` tras ejecutarlo |
 
