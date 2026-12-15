@@ -43,7 +43,7 @@ describe('al vencer la sesión, el celular deja de recibir avisos', () => {
   it('envía el token del celular al API', async () => {
     (storage.get as jest.Mock).mockResolvedValue('ExponentPushToken[celular-0001]');
     const f = jest.fn(async () => new Response('{}', { status: 200 }));
-    global.fetch = f as unknown as typeof fetch;
+    globalThis.fetch = f as unknown as typeof fetch;
     await releasePushToken('https://api.test', 'refresh-token-viejo');
     expect(f).toHaveBeenCalledWith('https://api.test/auth/logout', expect.objectContaining({ method: 'POST' }));
     const body = JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
@@ -53,7 +53,7 @@ describe('al vencer la sesión, el celular deja de recibir avisos', () => {
   it('si el celular nunca se registró, no llama al API', async () => {
     (storage.get as jest.Mock).mockResolvedValue(null);
     const f = jest.fn();
-    global.fetch = f as unknown as typeof fetch;
+    globalThis.fetch = f as unknown as typeof fetch;
     await releasePushToken('https://api.test', 'refresh');
     expect(f).not.toHaveBeenCalled();
   });
