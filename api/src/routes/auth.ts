@@ -9,6 +9,7 @@ import { body, zDate, zDni, zEmail, zPassword, zPhone } from '../lib/validate';
 import { lookupDni } from '../integrations/dni';
 import { verifyTurnstile } from '../integrations/turnstile';
 import { emailUser } from '../domain/notify';
+import { disablePushToken } from '../domain/push';
 
 export const auth = new Hono<AppEnv>();
 
@@ -175,8 +176,11 @@ auth.post('/refresh', async (c) => {
 });
 
 auth.post('/logout', async (c) => {
-  const b = await body(c, z.object({ refreshToken: z.string().min(10) }));
+  const b = await body(c, z.object({ refreshToken: z.string().min(10), pushToken: z.string().max(200).optional() }));
   await run(c.env.DB, 'UPDATE sessions SET revoked_at = ? WHERE refresh_hash = ? AND revoked_at IS NULL', now(), await sha256(b.refreshToken));
+  // El celular deja de recibir los avisos de esta cuenta. Funciona aunque la sesión ya haya vencido:
+  // conocer el token solo permite apagar los avisos de ese celular.
+  if (b.pushToken) await disablePushToken(c.env, b.pushToken);
   return c.json({ ok: true });
 });
 

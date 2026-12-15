@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
-import type { AppEnv, EmailJob, Env } from './env';
+import type { AppEnv, Env, QueueJob } from './env';
 import { HttpError } from './lib/http';
 import { auth } from './routes/auth';
 import { me } from './routes/me';
@@ -13,7 +13,7 @@ import { admin } from './routes/admin';
 import { chat } from './routes/chat';
 import { tiles } from './routes/tiles';
 import { runScheduled } from './jobs/cron';
-import { consumeEmails } from './jobs/queue';
+import { consumeQueue } from './jobs/queue';
 
 export { SedeCoordinator } from './durable/SedeCoordinator';
 
@@ -76,7 +76,7 @@ export default {
   async scheduled(_ctrl: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(runScheduled(env));
   },
-  async queue(batch: MessageBatch<EmailJob>, env: Env) {
-    await consumeEmails(batch, env);
+  async queue(batch: MessageBatch<QueueJob>, env: Env) {
+    await consumeQueue(batch, env);
   },
-} satisfies ExportedHandler<Env, EmailJob>;
+} satisfies ExportedHandler<Env, QueueJob>;

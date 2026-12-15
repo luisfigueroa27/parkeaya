@@ -3,7 +3,7 @@
     "name": "ParkeaYa",
     "slug": "parkeaya",
     "scheme": "parkeaya",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -17,6 +17,7 @@
     },
     "android": {
       "package": "pe.parkeaya.app",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#1C2470",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -26,9 +27,7 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.RECORD_AUDIO",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "predictiveBackGestureEnabled": false
     },
@@ -65,6 +64,14 @@
         {
           "photosPermission": "ParkeaYa necesita acceso a tus fotos para publicar las imágenes de tu cochera.",
           "cameraPermission": "ParkeaYa usa la cámara para fotografiar tu cochera."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#C8235F",
+          "defaultChannel": "avisos"
         }
       ]
     ],

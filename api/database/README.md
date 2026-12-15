@@ -5,7 +5,7 @@ La base `parkeaya-db` es una base **D1** (SQLite gestionado por Cloudflare). Tod
 | Archivo | Contenido |
 |---|---|
 | [`../migrations/0001_init.sql`](../migrations/0001_init.sql) | Migración inicial: la fuente de verdad del esquema |
-| [`esquema.sql`](esquema.sql) | Esquema completo exportado (21 tablas, 22 índices) |
+| [`esquema.sql`](esquema.sql) | Esquema completo exportado (23 tablas, 24 índices) |
 | [`datos-demo.sql`](datos-demo.sql) | Datos de demostración: 4 cuentas, 8 cocheras de Huamanga, tarifas y vehículos |
 | [`benchmark_indices.py`](benchmark_indices.py) | Mide las consultas frecuentes con y sin índices sobre 300 000 reservas |
 | [`exportar_esquema.py`](exportar_esquema.py) | Regenera `esquema.sql` a partir de las migraciones |
@@ -52,6 +52,8 @@ erDiagram
   users ||--o{ ledger_entries : saldo
   users ||--o{ withdrawals : retira
   users ||--o{ notifications : recibe
+  users ||--o{ push_tokens : celulares
+  push_tokens ||--o{ push_tickets : envios
   sedes ||--o{ capacity_alerts : alerta
   users ||--o{ audit_log : actua
 

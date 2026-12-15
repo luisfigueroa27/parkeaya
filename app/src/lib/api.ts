@@ -1,4 +1,5 @@
 import { useAuth } from './auth';
+import { releasePushToken } from './pushToken';
 import type { Session } from './types';
 
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8787').replace(/\/$/, '');
@@ -36,6 +37,8 @@ async function refreshSession(): Promise<boolean> {
           body: JSON.stringify({ refreshToken: s.refreshToken }),
         });
         if (!r.ok) {
+          // La sesión venció: este celular deja de recibir los avisos de la cuenta
+          await releasePushToken(API_URL, s.refreshToken);
           await useAuth.getState().setSession(null);
           return false;
         }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "880508715077",
+    "project_id": "parkeaya-a3691",
+    "storage_bucket": "parkeaya-a3691.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880508715077:android:fe5b93731614f87ae8a32c",
+        "android_client_info": {
+          "package_name": "pe.parkeaya.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyColw97lOAV1PSg9U-Wz-fBgT99Wq4AnFs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -21,7 +21,8 @@ Como anfitrión con varias cocheras quiero cambiar a un operador de cochera sin 
 ### HU-22 · Pagar con Yape (P1, conductor)
 - **CA-22.1** La página de pago ofrece tarjeta y Yape.
 - **CA-22.2** El pago con Yape usa el mismo cargo con token que la tarjeta: el importe lo calcula el backend y la conciliación por webhook no cambia.
-- **CA-22.3** Si Culqi no habilita Yape, el pago sigue disponible con tarjeta.
+- **CA-22.3** Si Culqi no habilita Yape, el pago sigue disponible con tarjeta y la página lo indica, con la opción de reintentar.
+- **CA-22.4** Cada vez que se toca "Pagar" se usa una orden nueva: abrir, cerrar y volver a abrir el pago muestra siempre tarjeta y Yape.
 
 ### HU-23 · Retención de 5 minutos (P1, conductor)
 - **CA-23.1** El espacio queda retenido 5 minutos mientras se paga (antes 10). Aplica a reservas y ampliaciones.

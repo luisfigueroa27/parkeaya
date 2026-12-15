@@ -81,45 +81,52 @@ export async function createCharge(
  * Orden de Culqi para el Checkout multipago (v4). Sin una orden, el Checkout solo muestra tarjetas;
  * con ella aparece también Yape. Yape y tarjeta terminan igual: Culqi entrega un token y el backend
  * crea el cargo con `createCharge`, así que la orden no mueve dinero por sí sola.
- * Devuelve null si Culqi no la crea: el pago sigue disponible con tarjeta.
+ *
+ * Una orden se usa para UNA apertura del Checkout: si se reutiliza después de abrirlo, Culqi puede
+ * mostrar solo tarjetas. Por eso la página pide una orden nueva cada vez que se toca "Pagar".
+ * Si Culqi no responde o falla (5xx), se reintenta una vez.
  */
-export async function createOrder(
-  env: Env,
-  p: {
-    amountCents: number;
-    description: string;
-    orderNumber: string;
-    expiresAtMs: number;
-    client: { first_name: string; last_name: string; email: string; phone_number: string };
-  },
-): Promise<string | null> {
-  try {
-    const r = await fetch(`${API}/orders`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${secret(env)}`, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        amount: p.amountCents,
-        currency_code: 'PEN',
-        description: p.description.slice(0, 80),
-        order_number: p.orderNumber.slice(0, 40),
-        expiration_date: Math.floor(p.expiresAtMs / 1000),
-        confirm: false,
-        client_details: {
-          first_name: p.client.first_name.slice(0, 50),
-          last_name: p.client.last_name.slice(0, 50),
-          email: p.client.email,
-          phone_number: p.client.phone_number,
-        },
-      }),
-    });
-    const j = (await r.json().catch(() => ({}))) as { id?: string; object?: string; merchant_message?: string; user_message?: string };
-    if (r.ok && j.id) return j.id;
-    console.warn('Culqi no creó la orden; el Checkout mostrará solo tarjeta', r.status, j.merchant_message ?? j.user_message ?? '');
-    return null;
-  } catch (err) {
-    console.warn('Culqi no respondió al crear la orden', err);
-    return null;
+export interface OrderInput {
+  amountCents: number;
+  description: string;
+  orderNumber: string;
+  expiresAtMs: number;
+  client: { first_name: string; last_name: string; email: string; phone_number: string };
+}
+
+export async function createOrder(env: Env, p: OrderInput): Promise<{ id: string | null; reason?: string }> {
+  let last = '';
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const r = await fetch(`${API}/orders`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${secret(env)}`, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          amount: p.amountCents,
+          currency_code: 'PEN',
+          description: p.description.slice(0, 80),
+          // Número distinto en cada intento: Culqi no acepta dos órdenes con el mismo número
+          order_number: `${p.orderNumber}-${attempt}`.slice(0, 40),
+          expiration_date: Math.floor(p.expiresAtMs / 1000),
+          confirm: false,
+          client_details: {
+            first_name: p.client.first_name.slice(0, 50),
+            last_name: p.client.last_name.slice(0, 50),
+            email: p.client.email,
+            phone_number: p.client.phone_number,
+          },
+        }),
+      });
+      const j = (await r.json().catch(() => ({}))) as { id?: string; merchant_message?: string; user_message?: string };
+      if (r.ok && j.id) return { id: j.id };
+      last = `HTTP ${r.status}: ${j.merchant_message ?? j.user_message ?? 'sin detalle'}`;
+      if (r.status < 500) break; // un 4xx no mejora al repetir
+    } catch (err) {
+      last = `sin respuesta: ${(err as Error).message}`;
+    }
   }
+  console.warn('Culqi no creó la orden; el Checkout mostrará solo tarjeta.', last);
+  return { id: null, reason: last };
 }
 
 export async function getCharge(env: Env, chargeId: string): Promise<CulqiCharge | null> {

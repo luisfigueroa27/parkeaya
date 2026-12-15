@@ -17,3 +17,7 @@ e2e/test-results/
 
 # Archivos temporales de Office (Word abierto)
 ~$*
+
+# Llave privada de la cuenta de servicio de Firebase (FCM V1): va en EAS, nunca en el repositorio
+*-firebase-adminsdk-*.json
+*service-account*.json

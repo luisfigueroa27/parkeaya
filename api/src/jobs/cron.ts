@@ -6,6 +6,7 @@ import { emailUser, notifyUser } from '../domain/notify';
 import { PROCESSING_TIMEOUT_MS } from '../domain/payments';
 import { coordinator } from '../durable/SedeCoordinator';
 import { FAQ_VERSION, reindexFaq } from '../domain/assistant';
+import { checkPushReceipts } from '../domain/push';
 
 /** Tarea programada (cada minuto): respaldo de expiración y recordatorios (RF-049, RF-077 a RF-079). */
 export async function runScheduled(env: Env) {
@@ -18,6 +19,15 @@ export async function runScheduled(env: Env) {
       await env.CACHE.put('faq_index_version', FAQ_VERSION);
     } catch (err) {
       console.error('No se pudo indexar la FAQ en Vectorize', err);
+    }
+  }
+
+  // 0.1) Cada 15 minutos: recibos de Expo para dejar de avisar a celulares que desinstalaron la app
+  if (new Date(t).getUTCMinutes() % 15 === 0) {
+    try {
+      await checkPushReceipts(env);
+    } catch (err) {
+      console.error('No se pudieron revisar los recibos de Expo', err);
     }
   }
 

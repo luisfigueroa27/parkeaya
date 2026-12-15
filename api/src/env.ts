@@ -3,11 +3,24 @@ import type { SedeCoordinator } from './durable/SedeCoordinator';
 export type Role = 'conductor' | 'anfitrion' | 'operador' | 'admin';
 
 export interface EmailJob {
+  type?: 'email';
   to: string;
   subject: string;
   html: string;
   text: string;
 }
+
+/** Aviso push para todos los celulares de un usuario (especificación 004). */
+export interface PushJob {
+  type: 'push';
+  userId: string;
+  title: string;
+  body: string;
+  data: Record<string, unknown>;
+}
+
+/** La misma cola lleva correos y avisos push: el consumidor los separa por `type`. */
+export type QueueJob = EmailJob | PushJob;
 
 /** Binding del Email Service de Cloudflare (beta, plan Workers Paid). */
 export interface EmailSender {
@@ -20,7 +33,7 @@ export interface Env {
   FILES: R2Bucket;
   CACHE: KVNamespace;
   SEDE_COORDINATOR: DurableObjectNamespace<SedeCoordinator>;
-  EMAIL_QUEUE: Queue<EmailJob>;
+  EMAIL_QUEUE: Queue<QueueJob>;
   AI: Ai;
   VECTORIZE?: VectorizeIndex;
   RL_AUTH?: RateLimit;
@@ -52,6 +65,8 @@ export interface Env {
   JWT_SECRET: string;
   TURNSTILE_SECRET_KEY?: string;
   CULQI_SECRET_KEY?: string;
+  /** Opcional: solo si se activa "Enhanced Security for Push Notifications" en expo.dev. */
+  EXPO_ACCESS_TOKEN?: string;
   CULQI_WEBHOOK_USER?: string;
   CULQI_WEBHOOK_PASSWORD?: string;
   DNI_API_TOKEN?: string;

@@ -1,33 +1,33 @@
 
 Resultados de pruebas E2E · ParkeaYa API
 ────────────────────────────────────────────────────────────────────────────────────────────────
-OK    Salud del Worker y D1                                                               51 ms
-OK    Configuración pública                                                               13 ms
+OK    Salud del Worker y D1                                                               49 ms
+OK    Configuración pública                                                               11 ms
 OK    Búsqueda por cercanía ordena por distancia (RF-037)                                 35 ms
-OK    Filtros por tipo y precio (RF-038)                                                  14 ms
+OK    Filtros por tipo y precio (RF-038)                                                  13 ms
 OK    Detalle de cochera con tarifas por tipo (RF-036)                                    11 ms
-OK    Rutas protegidas exigen sesión                                                      12 ms
-OK    Registro con DNI validado (RF-001)                                                  77 ms
-OK    Login, refresh con rotación y logout                                                71 ms
-OK    Vehículos del conductor (RF-012 a RF-014)                                          101 ms
-OK    Anfitrión crea sede con capacidad 3 (aprobación automática, RF-033)                 43 ms
-OK    Subida de foto a R2 (solo imágenes, RF-029)                                         66 ms
-OK    Concurrencia: 8 reservas simultáneas para 3 espacios → exactamente 3 (RF-048)      135 ms
-OK    Cotización respeta horario y anticipación (RF-041, RF-042)                          51 ms
-OK    Página de pago alojada en el Worker                                                 10 ms
-OK    Pago confirma la reserva y registra 10 % de comisión (RF-050, RF-062)               63 ms
-OK    Otro conductor no puede ver la reserva ajena                                         9 ms
-OK    Cancelar con ≥ 1 h devuelve 80 % (RF-052, RF-054)                                   35 ms
-OK    Retención pendiente se puede cancelar y libera capacidad                            27 ms
-OK    Reserva que empieza ahora + entrada por operador + ampliación (RF-055, RF-066)     206 ms
-OK    Operador de otra sede no puede operar aquí                                          10 ms
-OK    Salida con reserva finaliza sin cobro extra (RF-069)                                57 ms
-OK    Entrada sin reserva y cobro por bloques de 30 min (RF-067, RF-071)                  96 ms
-OK    Admin: no aprueba sede sin fotos; aprueba tras subirlas (RF-031)                    86 ms
-OK    Liquidación: mínimo S/ 100 y saldo disponible (RF-085)                              32 ms
-OK    Reportes y exportación CSV (RF-095, RF-098)                                         24 ms
-OK    Webhook de Culqi idempotente                                                        15 ms
-OK    Asistente responde con datos reales (modo respaldo sin Workers AI)                  31 ms
-OK    Notificaciones al anfitrión (RF-080)                                                12 ms
+OK    Rutas protegidas exigen sesión                                                      10 ms
+OK    Registro con DNI validado (RF-001)                                                  74 ms
+OK    Login, refresh con rotación y logout                                                70 ms
+OK    Vehículos del conductor (RF-012 a RF-014)                                           82 ms
+OK    Anfitrión crea sede con capacidad 3 (aprobación automática, RF-033)                 41 ms
+OK    Subida de foto a R2 (solo imágenes, RF-029)                                         56 ms
+OK    Concurrencia: 8 reservas simultáneas para 3 espacios → exactamente 3 (RF-048)       83 ms
+OK    Cotización respeta horario y anticipación (RF-041, RF-042)                          27 ms
+OK    Página de pago alojada en el Worker                                                  8 ms
+OK    Pago confirma la reserva y registra 10 % de comisión (RF-050, RF-062)               45 ms
+OK    Otro conductor no puede ver la reserva ajena                                         5 ms
+OK    Cancelar con ≥ 1 h devuelve 80 % (RF-052, RF-054)                                   21 ms
+OK    Retención pendiente se puede cancelar y libera capacidad                            17 ms
+OK    Reserva que empieza ahora + entrada por operador + ampliación (RF-055, RF-066)     170 ms
+OK    Operador de otra sede no puede operar aquí                                           6 ms
+OK    Salida con reserva finaliza sin cobro extra (RF-069)                                40 ms
+OK    Entrada sin reserva y cobro por bloques de 30 min (RF-067, RF-071)                  76 ms
+OK    Admin: no aprueba sede sin fotos; aprueba tras subirlas (RF-031)                    66 ms
+OK    Liquidación: mínimo S/ 100 y saldo disponible (RF-085)                              22 ms
+OK    Reportes y exportación CSV (RF-095, RF-098)                                         16 ms
+OK    Webhook de Culqi idempotente                                                        11 ms
+OK    Asistente responde con datos reales (modo respaldo sin Workers AI)                  25 ms
+OK    Notificaciones al anfitrión (RF-080)                                                 6 ms
 ────────────────────────────────────────────────────────────────────────────────────────────────
 28/28 pruebas aprobadas

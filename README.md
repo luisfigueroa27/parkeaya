@@ -28,7 +28,7 @@ El inicio de la app muestra solo las cocheras, en **lista** o en **mapa**.
 | Backend (API) | **Workers** + Hono | `api/src/index.ts`, `api/src/routes/` |
 | Página web | **Workers Static Assets** + dominio propio | `web/` → `npx wrangler deploy` |
 | Descarga del APK | **R2** servido por el API | `public/app/parkeaya.apk` en `parkeaya-files` |
-| Base de datos | **D1** (SQLite) | `api/migrations/0001_init.sql` |
+| Base de datos | **D1** (SQLite) | `api/migrations/` |
 | Imágenes y documentos | **R2** (URL firmadas para privados) | `api/src/lib/files.ts` |
 | Chat de IA | **Workers AI** (GLM-4.7 Flash con tool calling, respaldo Llama 3.3) + **AI Gateway** | `api/src/domain/assistant.ts` |
 | RAG de políticas | **Vectorize** + embeddings `bge-m3` | `api/src/domain/assistant.ts` |
@@ -36,7 +36,7 @@ El inicio de la app muestra solo las cocheras, en **lista** o en **mapa**.
 | Reservas sin sobreventa | **Durable Objects** (uno por sede) | `api/src/durable/SedeCoordinator.ts` |
 | Disponibilidad en vivo | **WebSockets** en el Durable Object (hibernación) | `useLiveAvailability` en `app/src/lib/hooks.ts` |
 | Liberar retenciones de 5 min | **Alarmas** del Durable Object + **Cron Triggers** | `api/src/jobs/cron.ts` |
-| Correos | **Queues** + **Email Service** | `api/src/jobs/queue.ts` |
+| Correos y notificaciones push | **Queues** + **Email Service**; push con **Expo Push Service** (FCM) | `api/src/jobs/queue.ts`, `api/src/domain/push.ts` ([puesta en marcha](docs/NOTIFICACIONES_PUSH.md)) |
 | Caché de DNI y códigos | **KV** | `api/src/integrations/dni.ts` |
 | Límites anti abuso | **Rate Limiting** binding | `wrangler.jsonc` → `ratelimits` |
 | Métricas | **Workers Analytics Engine** | middleware en `api/src/index.ts` |

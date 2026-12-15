@@ -7,6 +7,7 @@ import { useConfig } from '@/lib/hooks';
 import { ROLE_LABELS, initials, titleCase } from '@/lib/format';
 import { Button, Card, MenuItem, Pill, Screen, Section, Txt } from '@/components/ui';
 import { Logo } from '@/components/brand';
+import { getSavedPushToken } from '@/lib/pushToken';
 import { confirmDialog, toast } from '@/components/Dialog';
 import { C, F, R, S } from '@/theme';
 
@@ -26,7 +27,9 @@ export default function Perfil() {
   });
 
   const logout = async () => {
-    if (session) await api('/auth/logout', { body: { refreshToken: session.refreshToken } }).catch(() => undefined);
+    // Con el token del celular, el API deja de enviarle los avisos de esta cuenta
+    const pushToken = (await getSavedPushToken().catch(() => null)) ?? undefined;
+    if (session) await api('/auth/logout', { body: { refreshToken: session.refreshToken, pushToken } }).catch(() => undefined);
     await setSession(null);
     router.navigate('/');
   };

@@ -3,11 +3,16 @@ import { all, first, now, run, uid } from '../lib/db';
 import { computeAvailability } from './availability';
 import { HOUR } from '../lib/time';
 
+/**
+ * Guarda el aviso en la bandeja de la app y lo encola como notificación push, para que llegue al
+ * panel de notificaciones del celular aunque la app esté cerrada (especificación 004).
+ */
 export async function notifyUser(env: Env, userId: string, kind: string, title: string, body: string, data?: Record<string, unknown>) {
+  const id = uid('ntf');
   await run(
     env.DB,
     'INSERT INTO notifications (id, user_id, kind, title, body, data_json, created_at) VALUES (?,?,?,?,?,?,?)',
-    uid('ntf'),
+    id,
     userId,
     kind,
     title,
@@ -15,6 +20,11 @@ export async function notifyUser(env: Env, userId: string, kind: string, title: 
     data ? JSON.stringify(data) : null,
     now(),
   );
+  try {
+    await env.EMAIL_QUEUE.send({ type: 'push', userId, title, body, data: { ...data, kind, notificationId: id } });
+  } catch (err) {
+    console.error('No se pudo encolar el aviso push', err);
+  }
 }
 
 /** Notifica al anfitrión dueño de la sede y a los operadores asignados. */

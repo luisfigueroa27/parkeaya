@@ -10,6 +10,7 @@ import { Figtree_400Regular, Figtree_500Medium, Figtree_600SemiBold, Figtree_700
 import { useAuth } from '@/lib/auth';
 import { useOtaUpdates } from '@/lib/updates';
 import { DialogHost } from '@/components/Dialog';
+import { PushBridge } from '@/components/PushBridge';
 import { C } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -58,6 +59,7 @@ export default function RootLayout() {
           <Stack.Screen name="ticket" options={{ presentation: 'modal' }} />
         </Stack>
         <DialogHost />
+        <PushBridge />
       </QueryClientProvider>
     </SafeAreaProvider>
   );

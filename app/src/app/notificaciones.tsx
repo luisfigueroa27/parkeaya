@@ -1,13 +1,14 @@
-import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
-import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { AppState, Pressable, View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/lib/api';
 import { useUser } from '@/lib/auth';
 import { timeAgo } from '@/lib/format';
 import type { AppNotification } from '@/lib/types';
-import { Empty, Loading, Screen, TopBar, Txt, type IconName } from '@/components/ui';
+import { openNotification } from '@/lib/notifications';
+import { openSystemSettings, pushStatus, registerThisDevice, type PushStatus } from '@/lib/push';
+import { Banner, Button, Empty, Loading, Screen, TopBar, Txt, type IconName } from '@/components/ui';
 import { C, R, S } from '@/theme';
 
 const ICONS: Record<string, IconName> = {
@@ -40,19 +41,42 @@ export default function Notificaciones() {
   }, [q.data, qc]);
 
   const go = (n: AppNotification) => {
-    const d = n.data ?? {};
-    if (d.reservationId && user?.role === 'conductor') router.push(`/reserva/${d.reservationId}`);
-    else if (d.sedeId && user?.role === 'admin' && n.kind === 'sede_pendiente') router.push(`/admin/sede/${d.sedeId}`);
-    else if (d.sedeId && user?.role === 'anfitrion' && n.kind.startsWith('sede_')) router.push(`/anfitrion/sede/${d.sedeId}`);
-    else if (d.withdrawalId && user?.role === 'anfitrion') router.navigate('/finanzas');
-    else if (d.withdrawalId && user?.role === 'admin') router.navigate('/liquidaciones');
-    else if (user?.role === 'anfitrion' || user?.role === 'operador') router.navigate('/operacion');
+    // Dentro de la bandeja no se vuelve a abrir la bandeja
+    if (n.data && (n.data.reservationId || n.data.sedeId || n.data.withdrawalId || user?.role === 'anfitrion' || user?.role === 'operador')) {
+      openNotification(n.kind, n.data, user?.role);
+    }
+  };
+
+  // Estado del permiso del celular: si está apagado, se ofrece activarlo
+  const [push, setPush] = useState<PushStatus>('unsupported');
+  useEffect(() => {
+    const refresh = () => pushStatus().then(setPush).catch(() => undefined);
+    refresh();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && refresh());
+    return () => sub.remove();
+  }, []);
+  const enablePush = async () => {
+    if (push === 'denied') return openSystemSettings();
+    await registerThisDevice().catch(() => false);
+    setPush(await pushStatus());
+    qc.invalidateQueries({ queryKey: ['me'] });
   };
 
   const list = q.data?.notifications ?? [];
   return (
     <Screen>
       <TopBar title="Notificaciones" />
+      {push === 'undetermined' || push === 'denied' ? (
+        <View style={{ marginBottom: S.md }}>
+          <Banner
+            tone="warn"
+            icon="notifications-off-outline"
+            title="Las notificaciones del celular están apagadas"
+            text="Actívalas para recibir avisos de tus reservas y pagos aunque la app esté cerrada."
+            action={<Button title={push === 'denied' ? 'Abrir ajustes' : 'Activar notificaciones'} size="sm" full={false} onPress={enablePush} />}
+          />
+        </View>
+      ) : null}
       {q.isLoading ? (
         <Loading />
       ) : list.length ? (

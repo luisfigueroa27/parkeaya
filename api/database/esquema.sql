@@ -1,6 +1,6 @@
 -- Esquema completo de la base de datos D1 de ParkeaYa (parkeaya-db).
 -- Generado a partir de api/migrations/*.sql. No editar a mano: los cambios van en una migración nueva.
--- 21 tablas y 22 índices.
+-- 23 tablas y 24 índices.
 
 CREATE TABLE users (
   id                TEXT PRIMARY KEY,
@@ -270,6 +270,22 @@ CREATE TABLE audit_log (
   created_at  INTEGER NOT NULL
 );
 
+CREATE TABLE push_tokens (
+  token         TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL REFERENCES users(id),
+  platform      TEXT NOT NULL CHECK (platform IN ('android','ios')),
+  device_name   TEXT,
+  created_at    INTEGER NOT NULL,
+  last_seen_at  INTEGER NOT NULL,
+  disabled_at   INTEGER
+);
+
+CREATE TABLE push_tickets (
+  id          TEXT PRIMARY KEY,
+  token       TEXT NOT NULL,
+  created_at  INTEGER NOT NULL
+);
+
 CREATE INDEX ix_users_host ON users(host_id);
 
 CREATE INDEX ix_sessions_user ON sessions(user_id);
@@ -313,3 +329,7 @@ CREATE INDEX ix_withdrawals_host ON withdrawals(host_id, requested_at);
 CREATE INDEX ix_notifications_user ON notifications(user_id, created_at);
 
 CREATE INDEX ix_audit_created ON audit_log(created_at);
+
+CREATE INDEX ix_push_tokens_user ON push_tokens(user_id, disabled_at);
+
+CREATE INDEX ix_push_tickets_created ON push_tickets(created_at);

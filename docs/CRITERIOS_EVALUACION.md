@@ -4,9 +4,9 @@
 |---|---|---|---|
 | 1 | Identificación del problema y requerimientos | Informe | Informe final, capítulos 1 y 2; `specs/001-…/spec.md` |
 | 2 | Análisis y diseño del sistema | Informe | Informe final (casos de uso, modelo de dominio, secuencias); `docs/ARQUITECTURA.md` |
-| 3 | Arquitectura de bajo y alto nivel | Hecho | Informe, capítulos 4 y 5; `docs/ARQUITECTURA.md`; ADR-001 a ADR-011 |
-| 4 | Desarrollo basado en SDD | Hecho | `.specify/memory/constitution.md` (v1.2), `specs/001-…`, `specs/002-calidad-y-escalabilidad` y `specs/003-ajustes-operacion-y-pagos` (spec → plan → tareas) |
-| 5 | Pruebas unitarias e integración | Hecho | API: 76 pruebas Vitest en `workerd`, 68 % de líneas ([evidencia](evidencias/pruebas-unitarias-integracion-api.txt)); app: 14 pruebas Jest ([evidencia](evidencias/pruebas-app-jest.txt)) |
+| 3 | Arquitectura de bajo y alto nivel | Hecho | Informe, capítulos 4 y 5; `docs/ARQUITECTURA.md`; ADR-001 a ADR-012 |
+| 4 | Desarrollo basado en SDD | Hecho | `.specify/memory/constitution.md` (v1.2), `specs/001-…`, `specs/002-calidad-y-escalabilidad`, `specs/003-ajustes-operacion-y-pagos` y `specs/004-notificaciones-push` (spec → plan → tareas) |
+| 5 | Pruebas unitarias e integración | Hecho | API: 93 pruebas Vitest en `workerd`, 71 % de líneas ([evidencia](evidencias/pruebas-unitarias-integracion-api.txt)); app: 21 pruebas Jest ([evidencia](evidencias/pruebas-app-jest.txt)) |
 | 6 | Pruebas End to End | Hecho | 28 E2E del API ([evidencia](evidencias/pruebas-e2e.txt)) y 8 E2E con Playwright, incluido el flujo de reserva y pago en la app ([evidencia](evidencias/pruebas-e2e-playwright.txt)) |
 | 7 | Interfaz y experiencia de usuario | Hecho | Prototipos en el informe; identidad propia; prueba de accesibilidad de la tarjeta de cochera |
 | 8 | Escalabilidad del frontend y backend | Hecho | [`ESCALABILIDAD.md`](ESCALABILIDAD.md); ADR-011 (de 1,63 s a 251 ms de p95); k6 |

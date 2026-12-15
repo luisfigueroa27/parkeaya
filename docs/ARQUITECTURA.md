@@ -85,7 +85,7 @@ flowchart LR
 | Reservas | `routes/reservations.ts`, `domain/reservations.ts`, `durable/SedeCoordinator.ts` | RF-040 a RF-058 |
 | Pagos y comisiones | `routes/payments.ts`, `domain/payments.ts`, `integrations/culqi.ts` | RF-059 a RF-065 |
 | Entradas y salidas | `routes/ops.ts`, `domain/pricing.ts` | RF-066 a RF-074 |
-| Notificaciones | `domain/notify.ts`, `jobs/cron.ts`, `jobs/queue.ts` | RF-075 a RF-082 |
+| Notificaciones (bandeja, correo y push) | `domain/notify.ts`, `domain/push.ts`, `integrations/expo-push.ts`, `jobs/cron.ts`, `jobs/queue.ts` | RF-075 a RF-082; especificación 004 |
 | Finanzas | `routes/host.ts`, `routes/admin.ts` | RF-083 a RF-090 |
 | Asistente de IA | `routes/chat.ts`, `domain/assistant.ts` | RF-091 a RF-094 |
 | Reportes y administración | `routes/host.ts`, `routes/admin.ts` | RF-095 a RF-100 |

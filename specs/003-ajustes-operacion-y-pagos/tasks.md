@@ -7,4 +7,5 @@
 - [X] T204 Retención de 5 minutos y textos desde `/config` (HU-23)
 - [X] T205 `KeyboardSafe` en pantallas y chat (HU-24)
 - [X] T206 Pruebas: 2 de integración del API (DNI, cambio de sede, desactivación) y 2 de la app (nombre de RENIEC, cambio de cochera)
+- [X] T208 Orden nueva por cada apertura del pago (`POST /pay/order`), reintento y aviso cuando Yape no está disponible; 4 pruebas unitarias y 2 de integración
 - [ ] T207 Probar en el celular: Yape con el número y código de prueba de Culqi, y el teclado en Parki

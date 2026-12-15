@@ -7,6 +7,8 @@ import { all, audit, first, now, run, uid } from '../lib/db';
 import { badRequest, conflict, notFound } from '../lib/http';
 import { body, zEmail, zPassword, zPhone, zPlate } from '../lib/validate';
 import { userDto, type UserRow } from './auth';
+import { disableUserPushTokens, savePushToken } from '../domain/push';
+import { isExpoPushToken } from '../integrations/expo-push';
 
 export const me = new Hono<AppEnv>();
 me.use('*', requireAuth());
@@ -77,6 +79,7 @@ me.delete('/', async (c) => {
   );
   await run(c.env.DB, "UPDATE sedes SET published = 0 WHERE host_id = ?", user.id);
   await run(c.env.DB, 'UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL', t, user.id);
+  await disableUserPushTokens(c.env, user.id);
   await audit(c.env, user.id, 'eliminar_cuenta', 'user', user.id);
   return c.json({ ok: true });
 });
@@ -144,6 +147,22 @@ me.patch('/vehicles/:id', async (c) => {
 });
 
 // ───────────── Notificaciones ─────────────
+
+// ───────────── Notificaciones push (especificación 004) ─────────────
+
+// La app registra el token de Expo de este celular al iniciar sesión y en cada apertura
+me.post('/push-token', async (c) => {
+  const b = await body(
+    c,
+    z.object({
+      token: z.string().refine(isExpoPushToken, 'Token de notificaciones inválido.'),
+      platform: z.enum(['android', 'ios']),
+      deviceName: z.string().trim().max(80).optional(),
+    }),
+  );
+  await savePushToken(c.env, c.var.user.id, b.token, b.platform, b.deviceName);
+  return c.json({ ok: true });
+});
 
 me.get('/notifications', async (c) => {
   const rows = await all<{ id: string; kind: string; title: string; body: string; data_json: string | null; read_at: number | null; created_at: number }>(

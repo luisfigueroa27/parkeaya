@@ -1,9 +1,23 @@
-import type { EmailJob, Env } from '../env';
+import type { EmailJob, Env, QueueJob } from '../env';
+import { deliverPush } from '../domain/push';
 
-/** Consumidor de la cola de correos: envía con Cloudflare Email Service si está configurado. */
-export async function consumeEmails(batch: MessageBatch<EmailJob>, env: Env) {
+/**
+ * Consumidor de la cola de avisos: correos (Cloudflare Email Service) y notificaciones push (Expo).
+ * Si un envío falla, solo ese mensaje se reintenta.
+ */
+export async function consumeQueue(batch: MessageBatch<QueueJob>, env: Env) {
   for (const msg of batch.messages) {
-    const job = msg.body;
+    if (msg.body.type === 'push') {
+      try {
+        await deliverPush(env, msg.body);
+        msg.ack();
+      } catch (err) {
+        console.error('Fallo al enviar el aviso push; se reintentará', err);
+        msg.retry({ delaySeconds: 30 });
+      }
+      continue;
+    }
+    const job = msg.body as EmailJob;
     try {
       if (env.EMAIL) {
         await env.EMAIL.send({ to: job.to, from: env.EMAIL_FROM, subject: job.subject, html: job.html, text: job.text });

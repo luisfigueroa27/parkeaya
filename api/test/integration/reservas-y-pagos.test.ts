@@ -57,6 +57,24 @@ describe('Durable Object por sede: sin sobreventa (RF-048, ADR-003)', () => {
   });
 });
 
+describe('orden de Culqi por cada apertura del pago (especificación 003)', () => {
+  it('la página pide una orden nueva al tocar Pagar y no reutiliza una guardada', async () => {
+    const h = S.holds[1];
+    const page = await call('GET', new URL(h.payUrl).pathname + new URL(h.payUrl).search);
+    expect(page.status).toBe(200);
+    expect(page.data).not.toContain('"order"');
+    const t = new URL(h.payUrl).searchParams.get('t');
+    // En modo demo no hay Culqi: responde sin orden y la página abre solo tarjeta
+    const r = await call('POST', '/pay/order', { json: { t } });
+    expect(r.status).toBe(200);
+    expect(r.data).toEqual({ order: null });
+  });
+
+  it('rechaza pedir una orden con un enlace inválido', async () => {
+    expect((await call('POST', '/pay/order', { json: { t: 'no-es-un-ticket' } })).status).toBe(410);
+  });
+});
+
 describe('pago, comisión y ledger (RF-050, RF-059, RF-062)', () => {
   it('el pago confirma la reserva y separa 10 % para la plataforma', async () => {
     const h = S.holds[0];
